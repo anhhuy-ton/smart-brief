@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		962C256430C1BC7300689071 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 962C256330C1BC7300689071 /* WhisperKit */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		962C253130C1B0DA00689071 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -45,6 +49,41 @@
 			path = SmartBriefUITests;
 			sourceTree = "<group>";
 		};
+		962C254F30C1B43300689071 /* Coordinators */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Coordinators;
+			sourceTree = "<group>";
+		};
+		962C255030C1B43900689071 /* Features */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Features;
+			sourceTree = "<group>";
+		};
+		962C255130C1B43E00689071 /* Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Models;
+			sourceTree = "<group>";
+		};
+		962C255230C1B44600689071 /* Services */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Services;
+			sourceTree = "<group>";
+		};
+		962C255330C1B46700689071 /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		962C255630C1B62100689071 /* AI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AI;
+			sourceTree = "<group>";
+		};
+		962C255730C1B62100689071 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +91,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				962C256430C1BC7300689071 /* WhisperKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -75,6 +115,13 @@
 		962C251A30C1B0D800689071 = {
 			isa = PBXGroup;
 			children = (
+				962C255630C1B62100689071 /* AI */,
+				962C255730C1B62100689071 /* App */,
+				962C255330C1B46700689071 /* Resources */,
+				962C255230C1B44600689071 /* Services */,
+				962C255130C1B43E00689071 /* Models */,
+				962C255030C1B43900689071 /* Features */,
+				962C254F30C1B43300689071 /* Coordinators */,
 				962C252530C1B0D800689071 /* SmartBrief */,
 				962C253330C1B0DA00689071 /* SmartBriefTests */,
 				962C253D30C1B0DA00689071 /* SmartBriefUITests */,
@@ -109,9 +156,16 @@
 			);
 			fileSystemSynchronizedGroups = (
 				962C252530C1B0D800689071 /* SmartBrief */,
+				962C254F30C1B43300689071 /* Coordinators */,
+				962C255030C1B43900689071 /* Features */,
+				962C255130C1B43E00689071 /* Models */,
+				962C255230C1B44600689071 /* Services */,
+				962C255330C1B46700689071 /* Resources */,
+				962C255630C1B62100689071 /* AI */,
 			);
 			name = SmartBrief;
 			packageProductDependencies = (
+				962C256330C1BC7300689071 /* WhisperKit */,
 			);
 			productName = SmartBrief;
 			productReference = 962C252330C1B0D800689071 /* SmartBrief.app */;
@@ -195,6 +249,9 @@
 			);
 			mainGroup = 962C251A30C1B0D800689071;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "WhisperKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 962C252430C1B0D800689071 /* Products */;
 			projectDirPath = "";
@@ -405,6 +462,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -437,6 +495,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -578,6 +637,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/argmax-oss-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		962C256330C1BC7300689071 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "WhisperKit" */;
+			productName = WhisperKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 962C251B30C1B0D800689071 /* Project object */;
 }
