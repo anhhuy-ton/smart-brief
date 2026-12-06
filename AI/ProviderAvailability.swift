@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum ProviderAvailability: Equatable {
+nonisolated enum ProviderAvailability: Sendable, Equatable {
     case available
     case needsDownload
     case unavailable(reason: UnavailableReason)

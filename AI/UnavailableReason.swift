@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum UnavailableReason: Equatable {
+nonisolated enum UnavailableReason: Sendable, Equatable {
     case unsupportedDevice
     case unsupportedLocale
     case disabledByUser

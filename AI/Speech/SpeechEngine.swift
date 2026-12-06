@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum SpeechEngine: String, Codable {
+nonisolated enum SpeechEngine: String, Sendable, Codable {
     case whisperKit
     case apple
 }

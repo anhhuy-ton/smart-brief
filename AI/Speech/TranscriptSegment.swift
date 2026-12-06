@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct TranscriptSegment: Codable {
+nonisolated struct TranscriptSegment: Sendable, Codable {
     let text: String
     let start: TimeInterval
     let end: TimeInterval
