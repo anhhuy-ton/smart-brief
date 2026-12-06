@@ -1,0 +1,57 @@
+//
+//  ScriptedSpeechTranscriber.swift
+//  SmartBriefTests
+//
+//  A SpeechTranscribing fake that yields fixed segments, then either
+//  finishes, throws, or hangs until it is cancelled.
+//
+
+import Foundation
+@testable import SmartBrief
+
+nonisolated struct ScriptedSpeechTranscriber: SpeechTranscribing {
+    enum Ending: Sendable {
+        case finish
+        case fail(AIError)
+        case hang
+    }
+
+    let engine = SpeechEngine.whisperKit
+    var segments: [TranscriptSegment]
+    var ending: Ending = .finish
+
+    static let sample = ScriptedSpeechTranscriber(segments: [
+        TranscriptSegment(text: "Xin chào.", start: 0, end: 3),
+        TranscriptSegment(text: "Hôm nay học quang hợp.", start: 3, end: 7),
+        TranscriptSegment(text: "Hết.", start: 7, end: 10.5),
+    ])
+
+    func availability(for locale: Locale) async -> ProviderAvailability { .available }
+
+    func prepareAsset(for locale: Locale) -> AsyncThrowingStream<Double, Error> {
+        AsyncThrowingStream { continuation in
+            continuation.yield(1)
+            continuation.finish()
+        }
+    }
+
+    func transcribe(fileAt url: URL, locale: Locale) -> AsyncThrowingStream<TranscriptSegment, Error> {
+        AsyncThrowingStream { [segments, ending] continuation in
+            let task = Task {
+                for segment in segments {
+                    continuation.yield(segment)
+                }
+                switch ending {
+                case .finish:
+                    continuation.finish()
+                case .fail(let error):
+                    continuation.finish(throwing: error)
+                case .hang:
+                    try? await Task.sleep(for: .seconds(60))
+                    continuation.finish()
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}
