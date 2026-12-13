@@ -1,5 +1,5 @@
 {
-  "originHash" : "1400546783020ebaf6ca4c0151e0f7dc0f7f7bde69741117ad0306df5866fd05",
+  "originHash" : "ba7d7d868075fb38be58ca645c5add6319d8130f131d770fe9e0de66a31feb90",
   "pins" : [
     {
       "identity" : "argmax-oss-swift",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "1bbc57cb7fe6410248a685b1c5a3c6d56adc2ed4",
         "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "moonui",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/anhhuy-ton/MoonUI",
+      "state" : {
+        "revision" : "84b0ac990b9480e78ec4c231208318d0b2960235",
+        "version" : "2.0.0"
       }
     },
     {

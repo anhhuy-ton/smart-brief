@@ -17,7 +17,7 @@ Drafted 2026-12-03. Assumes about 10 hours a week, so one "week" below is about 
 | Learning features (v1) | Summary, quiz, flashcards with spaced repetition |
 | Languages | English and Vietnamese (Vietnamese to be confirmed in Phase 0) |
 | Architecture | MVVM-C with Combine |
-| Design system | [MoonUI](https://github.com/anhhuy-ton/MoonUI) 1.0.0 via SPM |
+| Design system | [MoonStyle](https://github.com/anhhuy-ton/MoonUI) 2.0.0 via SPM (repo still named MoonUI; type prefix `MS`) |
 | Storage | SwiftData, on the device only (iCloud sync later) |
 
 ## Timeline at a glance
@@ -53,27 +53,27 @@ Goal: answer the risky questions before building on them.
 - Add fake providers that return fixed results, for tests and SwiftUI previews.
 
 ### Project setup
-- Swift 6 language mode, strict concurrency (to match MoonUI).
-- Add MoonUI as an SPM dependency pinned to `1.0.0`. The repo is private, so add your GitHub account in Xcode → Settings → Accounts.
-- Apply `.moonTheme(...)` at the root with a SmartBrief tint in the `AccentColor` asset.
+- Swift 6 language mode, strict concurrency (to match MoonStyle).
+- Add MoonStyle as an SPM dependency from `2.0.0`. The repo is private, so add your GitHub account in Xcode → Settings → Accounts.
+- Apply `.msTheme(...)` at the root with a SmartBrief tint in the `AccentColor` asset.
 - Folder structure (see Architecture below), SwiftLint optional, and a GitHub Actions workflow that builds and tests.
-- **Coordinator in MoonUI.** MoonUI's `CLAUDE.md` names a `Coordinator/` folder, but 1.0.0 does not include it. Following MoonUI's own growth policy, build `Coordinator`, `CoordinatorView`, and the presentation types there (generic, with tests and a Gallery screen), tag `1.1.0`, then use it in SmartBrief.
+- **Coordinator in MoonStyle.** Done in 2.0.0 (2026-12-13): `MSCoordinator`, `MSCoordinatorView`, `MSPresentation`, `MSChildCoordinator(s)`, with tests and a Gallery screen. The same release renamed MoonUI to MoonStyle and the `Moon` prefix to `MS`. SmartBrief uses it through `AppCoordinator`.
 
 Step-by-step guide with code: [Docs/Phase0-Guide.md](Docs/Phase0-Guide.md).
 
-**Done when:** the spike results are written in `Docs/spikes.md`, the language scope is decided, and the app launches into an empty MoonUI-themed library screen through the app coordinator.
+**Done when:** the spike results are written in `Docs/spikes.md`, the language scope is decided, and the app launches into an empty MoonStyle-themed library screen through the app coordinator.
 
 ## Phase 1 — Capture and transcribe (weeks 4–7)
 
 Goal: get content into the app and turn it into text.
 
-- **Availability gate:** check `SystemLanguageModel.default.availability`. If Apple Intelligence is off or unsupported, show a MoonUI empty state that explains why, with a link to Settings.
+- **Availability gate:** check `SystemLanguageModel.default.availability`. If Apple Intelligence is off or unsupported, show a MoonStyle empty state that explains why, with a link to Settings.
 - **`WhisperKitTranscriber`:** the first `SpeechTranscribing` implementation (written in Phase 0). Features only see the protocol.
 - **Record:** `AVAudioEngine` → `SpeechTranscribing` (WhisperKit's `AudioStreamTranscriber` underneath) for a live transcript while recording; save the audio file too. Handle microphone permission, interruptions (calls), and background recording (audio background mode).
 - **Import:** pick files with `fileImporter` or `PhotosPicker`, pull the audio track out of video with `AVAssetReader`, then transcribe offline with a progress bar.
 - **Whisper model download:** a first-run screen that downloads the chosen Whisper model on Wi-Fi with progress, plus a Settings option to delete or change it.
 - **Data model (SwiftData):** `Brief` (title, created date, source type, duration, locale, audio file path), `TranscriptSegment` (text, start and end time).
-- **Library screen:** inset grouped `List` with `MoonListRow`, search by title, swipe to delete.
+- **Library screen:** inset grouped `List` with `MSListRow`, search by title, swipe to delete.
 - **Transcript screen:** segments with timestamps; tap one to play the audio from there.
 
 **Done when:** you can record a 30-minute talk or import a 60-minute video and get a saved transcript you can scroll and play back.
@@ -89,7 +89,7 @@ Goal: the core value. A clear, structured summary of any length of content.
 - Summary length options: short, standard, or detailed.
 - Handle errors: `exceededContextWindowSize` (split into smaller chunks and retry), guardrail violations, model not ready, and app sent to the background.
 - Cache the summary in SwiftData and only regenerate it when the user asks.
-- Summary screen: MoonUI cards for the one-line summary, key points, and sections; tap a section to jump to its time in the audio.
+- Summary screen: MoonStyle cards for the one-line summary, key points, and sections; tap a section to jump to its time in the audio.
 - Export or share the summary as text or Markdown.
 - Write a small set of test transcripts and check summaries by hand after each prompt change.
 
@@ -217,33 +217,31 @@ You chose Combine, and Apple's new APIs are async. Keep the boundary clear:
 - View models start a `Task`, read the stream, and assign to `@Published` properties. Use Combine for what it is good at inside the view model: debounced search, combining several published values, and form validation.
 - Write one small adapter (`AsyncSequence` → `AnyPublisher`) only if you really need a publisher, and cancel the `Task` when the view model goes away.
 
-### Using MoonUI
+### Using MoonStyle
 
-| SmartBrief need | MoonUI part |
+| SmartBrief need | MoonStyle part |
 |---|---|
-| Library list, settings | `List` + `MoonListRow`, `MoonIconTile` |
-| Summary blocks | `MoonCard` (`grouped`, `tinted`) |
-| Actions | `MoonButton` (`prominent`, `bordered`, `plain`) |
-| Generation progress | `MoonProgressBar`, native `ProgressView` |
-| Errors and notices | `MoonBanner`, `MoonToast`, `MoonDialog` |
-| Empty library, AI unavailable | `MoonEmptyState` |
-| Key terms, filters | `MoonChip`, `MoonFlowLayout` |
-| Options sheets | `moonBottomSheet` |
+| Library list, settings | `List` + `MSListRow`, `MSIconTile` |
+| Summary blocks | `MSCard` (`grouped`, `tinted`) |
+| Actions | `MSButton` (`prominent`, `bordered`, `plain`) |
+| Generation progress | `MSProgressBar`, native `ProgressView` |
+| Errors and notices | `MSBanner`, `MSToast`, `MSDialog` |
+| Empty library, AI unavailable | `MSEmptyState` |
+| Key terms, filters | `MSChip`, `MSFlowLayout` |
+| Options sheets | `msBottomSheet` |
 
-Missing in MoonUI, to add there generically (per its growth policy), each with tests and a Gallery screen:
+Missing in MoonStyle, to add there generically (per its growth policy), each with tests and a Gallery screen:
 
-- `Coordinator` (Phase 0)
 - A record button with a level meter (Phase 1)
-- A selectable answer row with correct and wrong states (Phase 3)
 - A flip card (Phase 4)
-- A skeleton/placeholder for streaming text, if `.moonPlaceholder` is not enough (Phase 2)
+- A skeleton/placeholder for streaming text, if `.msPlaceholder` is not enough (Phase 2)
 
 ### Testing
 
 - Unit tests for view models with fake services, the chunking logic, and the SM-2 scheduler.
 - Fake `SpeechTranscribing` and `LanguageModelProviding` implementations for tests and previews.
 - A shared contract test suite that every provider adapter must pass (same inputs, checks on output shape and error mapping), run by hand against the real engines.
-- Snapshot or preview checks for MoonUI-based screens.
+- Snapshot or preview checks for MoonStyle-based screens.
 - Test the real model only by hand, with the saved test transcripts, since its output changes between runs.
 
 ## Risks
@@ -257,5 +255,5 @@ Missing in MoonUI, to add there generically (per its growth policy), each with t
 | Slow generation on long content | Users give up | Stream results, keep work going in the background, cache results |
 | Apple Intelligence-only devices | Smaller audience, review questions | Clear availability screen; explain in App Review notes |
 | Model gives wrong quiz answers | Users learn wrong things | Base questions on source text, show explanations, let users report a bad question |
-| MoonUI changes break SmartBrief | Rework | Pin to semver tags; bump on purpose |
+| MoonStyle changes break SmartBrief | Rework | Pin to semver tags; bump on purpose |
 | 10h/week pace | Momentum loss | Small "done when" goals per phase; cut scope before moving the launch date |

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		962C256430C1BC7300689071 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 962C256330C1BC7300689071 /* WhisperKit */; };
+		962C25A230C1C00000689071 /* MoonStyle in Frameworks */ = {isa = PBXBuildFile; productRef = 962C25A130C1C00000689071 /* MoonStyle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -92,6 +93,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				962C256430C1BC7300689071 /* WhisperKit in Frameworks */,
+				962C25A230C1C00000689071 /* MoonStyle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -162,10 +164,12 @@
 				962C255230C1B44600689071 /* Services */,
 				962C255330C1B46700689071 /* Resources */,
 				962C255630C1B62100689071 /* AI */,
+				962C255730C1B62100689071 /* App */,
 			);
 			name = SmartBrief;
 			packageProductDependencies = (
 				962C256330C1BC7300689071 /* WhisperKit */,
+				962C25A130C1C00000689071 /* MoonStyle */,
 			);
 			productName = SmartBrief;
 			productReference = 962C252330C1B0D800689071 /* SmartBrief.app */;
@@ -251,6 +255,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */,
+				962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "MoonUI" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 962C252430C1B0D800689071 /* Products */;
@@ -647,6 +652,14 @@
 				minimumVersion = 1.1.1;
 			};
 		};
+		962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "MoonUI" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/anhhuy-ton/MoonUI";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -654,6 +667,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
 			productName = WhisperKit;
+		};
+		962C25A130C1C00000689071 /* MoonStyle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "MoonUI" */;
+			productName = MoonStyle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
