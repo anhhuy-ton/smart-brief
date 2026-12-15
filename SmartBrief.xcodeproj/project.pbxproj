@@ -50,11 +50,6 @@
 			path = SmartBriefUITests;
 			sourceTree = "<group>";
 		};
-		962C254F30C1B43300689071 /* Coordinators */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Coordinators;
-			sourceTree = "<group>";
-		};
 		962C255030C1B43900689071 /* Features */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Features;
@@ -123,7 +118,6 @@
 				962C255230C1B44600689071 /* Services */,
 				962C255130C1B43E00689071 /* Models */,
 				962C255030C1B43900689071 /* Features */,
-				962C254F30C1B43300689071 /* Coordinators */,
 				962C252530C1B0D800689071 /* SmartBrief */,
 				962C253330C1B0DA00689071 /* SmartBriefTests */,
 				962C253D30C1B0DA00689071 /* SmartBriefUITests */,
@@ -158,7 +152,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				962C252530C1B0D800689071 /* SmartBrief */,
-				962C254F30C1B43300689071 /* Coordinators */,
 				962C255030C1B43900689071 /* Features */,
 				962C255130C1B43E00689071 /* Models */,
 				962C255230C1B44600689071 /* Services */,

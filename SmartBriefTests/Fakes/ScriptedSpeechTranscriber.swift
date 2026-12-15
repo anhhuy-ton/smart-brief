@@ -19,6 +19,8 @@ nonisolated struct ScriptedSpeechTranscriber: SpeechTranscribing {
     let engine = SpeechEngine.whisperKit
     var segments: [TranscriptSegment]
     var ending: Ending = .finish
+    /// What `availability(for:)` reports. `.needsDownload` makes `prepareAsset` report 0.5 then 1.
+    var modelAvailability: ProviderAvailability = .available
 
     static let sample = ScriptedSpeechTranscriber(segments: [
         TranscriptSegment(text: "Xin chào.", start: 0, end: 3),
@@ -26,10 +28,11 @@ nonisolated struct ScriptedSpeechTranscriber: SpeechTranscribing {
         TranscriptSegment(text: "Hết.", start: 7, end: 10.5),
     ])
 
-    func availability(for locale: Locale) async -> ProviderAvailability { .available }
+    func availability(for locale: Locale) async -> ProviderAvailability { modelAvailability }
 
     func prepareAsset(for locale: Locale) -> AsyncThrowingStream<Double, Error> {
         AsyncThrowingStream { continuation in
+            continuation.yield(0.5)
             continuation.yield(1)
             continuation.finish()
         }

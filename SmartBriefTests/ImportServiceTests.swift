@@ -72,6 +72,48 @@ struct ImportServiceTests {
         #expect(progress.count >= 3)
     }
 
+    @Test func progressNeverGoesBackWhenSegmentsArriveOutOfOrder() async throws {
+        let transcriber = ScriptedSpeechTranscriber(segments: [
+            TranscriptSegment(text: "Hai.", start: 5, end: 8),
+            TranscriptSegment(text: "Một.", start: 0, end: 4),
+            TranscriptSegment(text: "Ba.", start: 8, end: 10),
+        ])
+        var progress: [Double] = []
+        let brief = try await importClip(with: service(transcriber)) { progress.append($0) }
+
+        #expect(progress == progress.sorted())
+        #expect(brief.transcriptText == "Một. Hai. Ba.")
+    }
+
+    @Test func reportsTheNewBriefBeforeAnyProgress() async throws {
+        var events: [String] = []
+        var created: Brief?
+        let brief = try await service().importMedia(
+            at: clipURL(), title: "Quang hợp", source: .file, locale: Locale(identifier: "vi"),
+            onCreated: { created = $0; events.append("created") },
+            onProgress: { _ in events.append("progress") }
+        )
+
+        #expect(created === brief)
+        #expect(events.first == "created")
+        #expect(events.filter { $0 == "created" }.count == 1)
+    }
+
+    @Test func doesNotReportABriefWhenTheFileCannotBeRead() async throws {
+        try FileManager.default.createDirectory(at: workDirectory, withIntermediateDirectories: true)
+        let text = workDirectory.appending(path: "notes.txt")
+        try Data("hello".utf8).write(to: text)
+        var created = false
+
+        await #expect(throws: AudioExtractionError.self) {
+            _ = try await service().importMedia(
+                at: text, title: "Notes", source: .file, locale: Locale(identifier: "en"),
+                onCreated: { _ in created = true }
+            )
+        }
+        #expect(!created)
+    }
+
     @Test func failsTheBriefWhenTranscriptionFails() async throws {
         let transcriber = ScriptedSpeechTranscriber(
             segments: [TranscriptSegment(text: "Xin chào.", start: 0, end: 3)],
@@ -83,7 +125,7 @@ struct ImportServiceTests {
 
         let brief = try onlyBrief()
         #expect(brief.status == .failed)
-        #expect(brief.failureMessage?.isEmpty == false)
+        #expect(brief.failure == .transcriptionFailed)
     }
 
     @Test func failsWhenNoSpeechIsFound() async throws {
@@ -92,7 +134,7 @@ struct ImportServiceTests {
         }
         let brief = try onlyBrief()
         #expect(brief.status == .failed)
-        #expect(brief.failureMessage == "No speech found")
+        #expect(brief.failure == .noSpeech)
     }
 
     @Test func explainsAMissingSpeechModel() async throws {
@@ -100,7 +142,7 @@ struct ImportServiceTests {
         await #expect(throws: AIError.self) {
             _ = try await importClip(with: service(transcriber))
         }
-        #expect(try onlyBrief().failureMessage == "Speech model not downloaded")
+        #expect(try onlyBrief().failure == .modelNotReady)
     }
 
     @Test func createsNoBriefWhenTheFileCannotBeRead() async throws {
@@ -136,7 +178,7 @@ struct ImportServiceTests {
         }
         let brief = try onlyBrief()
         #expect(brief.status == .failed)
-        #expect(brief.failureMessage == "Cancelled")
+        #expect(brief.failure == .cancelled)
     }
 
     @Test func retryReplacesTheOldAttempt() async throws {
@@ -153,9 +195,22 @@ struct ImportServiceTests {
         try await service().retry(brief) { progress.append($0) }
 
         #expect(brief.status == .ready)
-        #expect(brief.failureMessage == nil)
+        #expect(brief.failure == nil)
         #expect(brief.transcriptText == "Xin chào. Hôm nay học quang hợp. Hết.")
         #expect(try context.fetchCount(FetchDescriptor<BriefSegment>()) == 3)
         #expect(progress.last == 1)
+    }
+
+    @Test func deleteRemovesTheBriefItsSegmentsAndItsAudio() async throws {
+        let service = service()
+        let brief = try await importClip(with: service)
+        let audioURL = try #require(brief.audioURL(in: extractor.audioDirectory))
+        #expect(FileManager.default.fileExists(atPath: audioURL.path))
+
+        try service.delete(brief)
+
+        #expect(try context.fetchCount(FetchDescriptor<Brief>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<BriefSegment>()) == 0)
+        #expect(!FileManager.default.fileExists(atPath: audioURL.path))
     }
 }

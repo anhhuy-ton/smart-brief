@@ -19,7 +19,8 @@ final class Brief {
     /// File name inside the app's audio folder. Never an absolute path:
     /// the app container path changes between installs and updates.
     var audioFileName: String?
-    var failureMessage: String?
+    /// Raw value of `ImportFailure`, so the message is localized when shown, not when saved.
+    var failureRaw: String?
 
     @Relationship(deleteRule: .cascade, inverse: \BriefSegment.brief)
     var segments: [BriefSegment] = []
@@ -49,6 +50,10 @@ final class Brief {
         set { statusRaw = newValue.rawValue }
     }
 
+    var failure: ImportFailure? {
+        failureRaw.flatMap(ImportFailure.init(rawValue:))
+    }
+
     var locale: Locale {
         Locale(identifier: localeIdentifier)
     }
@@ -66,9 +71,9 @@ final class Brief {
         segments.append(BriefSegment(segment))
     }
 
-    func markFailed(_ message: String) {
+    func markFailed(_ failure: ImportFailure) {
         status = .failed
-        failureMessage = message
+        failureRaw = failure.rawValue
     }
 
     /// Clears the old attempt so the import can run again.
@@ -77,7 +82,7 @@ final class Brief {
             modelContext?.delete(segment)
         }
         segments.removeAll()
-        failureMessage = nil
+        failureRaw = nil
         status = .importing
     }
 

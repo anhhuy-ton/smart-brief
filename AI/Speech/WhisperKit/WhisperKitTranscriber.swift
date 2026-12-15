@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 @preconcurrency import WhisperKit
 
 actor WhisperKitTranscriber: SpeechTranscribing {
@@ -61,7 +62,7 @@ actor WhisperKitTranscriber: SpeechTranscribing {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    for segment in try await self.transcribeFile(at: url, locale: locale) {
+                    try await self.transcribeFile(at: url, locale: locale) { segment in
                         continuation.yield(segment)
                     }
                     continuation.finish()
@@ -89,7 +90,15 @@ actor WhisperKitTranscriber: SpeechTranscribing {
         _ = try await loadedPipeline(from: folder)
     }
 
-    private func transcribeFile(at url: URL, locale: Locale) async throws -> [TranscriptSegment] {
+    /// Yields each segment as soon as WhisperKit finishes the window it belongs to,
+    /// so callers can show progress during long files. Windows run in parallel,
+    /// so segments may arrive out of order. If WhisperKit reports nothing while it
+    /// works, the final result is yielded at the end instead.
+    private func transcribeFile(
+        at url: URL,
+        locale: Locale,
+        yield: @escaping @Sendable (TranscriptSegment) -> Void
+    ) async throws {
         guard let language = languageCode(for: locale) else {
             throw AIError.unsupportedLocale
         }
@@ -105,17 +114,28 @@ actor WhisperKitTranscriber: SpeechTranscribing {
             chunkingStrategy: .vad
         )
 
+        let didStream = OSAllocatedUnfairLock(initialState: false)
+        pipeline.segmentDiscoveryCallback = { segments in
+            for segment in segments.map(TranscriptSegment.init) where !segment.text.isEmpty {
+                didStream.withLock { $0 = true }
+                yield(segment)
+            }
+        }
+        defer { pipeline.segmentDiscoveryCallback = nil }
+
         let results = try await pipeline.transcribe(
             audioPath: url.path,
             audioInputOptions: AudioInputOptions(audioLoadingMode: .incremental),
             decodeOptions: decodeOptions
         )
 
-        return results
+        guard !didStream.withLock({ $0 }) else { return }
+        results
             .flatMap(\.segments)
             .map(TranscriptSegment.init)
             .filter { !$0.text.isEmpty }
             .sorted { $0.start < $1.start }
+            .forEach(yield)
     }
 
     private func languageCode(for locale: Locale) -> String? {

@@ -11,11 +11,21 @@ import SwiftUI
 
 @main
 struct SmartBriefApp: App {
+    private let dependencies: AppDependencies
+
+    init() {
+        do {
+            dependencies = try AppDependencies.live()
+        } catch {
+            fatalError("Could not open the SmartBrief database: \(error)")
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
-            AppRootView()
+            AppRootView(dependencies: dependencies)
                 .msTheme(.standard)
         }
-        .modelContainer(for: [Brief.self, BriefSegment.self])
+        .modelContainer(dependencies.container)
     }
 }

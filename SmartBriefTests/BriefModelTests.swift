@@ -33,7 +33,7 @@ struct BriefModelTests {
         #expect(brief.source == .file)
         #expect(brief.segments.isEmpty)
         #expect(brief.audioFileName == nil)
-        #expect(brief.failureMessage == nil)
+        #expect(brief.failure == nil)
         #expect(brief.duration == 0)
     }
 
@@ -87,22 +87,22 @@ struct BriefModelTests {
 
     @Test func markFailedKeepsTheReason() {
         let brief = makeBrief()
-        brief.markFailed("Cancelled")
+        brief.markFailed(.cancelled)
         #expect(brief.status == .failed)
-        #expect(brief.failureMessage == "Cancelled")
+        #expect(brief.failure == .cancelled)
     }
 
     @Test func resetForRetryClearsTheOldAttempt() throws {
         let brief = makeBrief()
         brief.append(TranscriptSegment(text: "partial", start: 0, end: 1))
-        brief.markFailed("Cancelled")
+        brief.markFailed(.cancelled)
         try context.save()
 
         brief.resetForRetry()
         try context.save()
 
         #expect(brief.status == .importing)
-        #expect(brief.failureMessage == nil)
+        #expect(brief.failure == nil)
         #expect(brief.segments.isEmpty)
         #expect(try context.fetchCount(FetchDescriptor<BriefSegment>()) == 0)
     }

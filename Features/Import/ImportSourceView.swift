@@ -1,0 +1,171 @@
+//
+//  ImportSourceView.swift
+//  SmartBrief
+//
+//  The import sheet: pick a file or a Photos video, then name it and
+//  choose its language. Starting the import is the coordinator's job.
+//
+
+import MoonStyle
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ImportSourceView: View {
+    @Environment(\.msTheme) private var theme
+    @State private var picked: PickedMedia?
+    @State private var title = ""
+    @State private var language = ImportLanguage.deviceDefault
+    @State private var isFileImporterPresented = false
+    @State private var photosItem: PhotosPickerItem?
+    @State private var isLoadingVideo = false
+    @State private var errorMessage: String?
+    @State private var didStart = false
+
+    let onStart: (ImportRequest) -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if let errorMessage {
+                    Section {
+                        MSBanner("\(errorMessage)", tone: .destructive, systemImage: "exclamationmark.triangle.fill") {
+                            self.errorMessage = nil
+                        }
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+                sourceSection
+                if let picked {
+                    detailsSection(for: picked)
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle("Import")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", action: onCancel)
+                }
+            }
+            .fileImporter(
+                isPresented: $isFileImporterPresented,
+                allowedContentTypes: [.audio, .movie],
+                onCompletion: handleFile
+            )
+            .onChange(of: photosItem) { _, item in
+                guard let item else { return }
+                Task { await loadVideo(item) }
+            }
+            // Cancel, swipe down, or a new pick: a Photos copy nobody will import is deleted.
+            .onDisappear {
+                if !didStart {
+                    picked?.discardTemporaryCopy()
+                }
+            }
+        }
+    }
+
+    private var sourceSection: some View {
+        Section {
+            MSListRow(
+                "Choose a file",
+                subtitle: "m4a, mp3, wav, mp4 or mov",
+                systemImage: "doc.fill",
+                tileColor: .blue,
+                action: { isFileImporterPresented = true }
+            )
+            PhotosPicker(selection: $photosItem, matching: .videos, photoLibrary: .shared()) {
+                MSListRow(
+                    "Choose a video from Photos",
+                    subtitle: isLoadingVideo ? "Loading video…" : nil,
+                    systemImage: "photo.on.rectangle",
+                    tileColor: .orange
+                )
+            }
+            .disabled(isLoadingVideo)
+        } header: {
+            Text("Source")
+        }
+    }
+
+    private func detailsSection(for picked: PickedMedia) -> some View {
+        Section {
+            MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: .indigo)
+            MSTextField("Title", text: $title, variant: .plain)
+            Picker("Language", selection: $language) {
+                ForEach(ImportLanguage.allCases) { language in
+                    Text(language.title).tag(language)
+                }
+            }
+            .pickerStyle(.segmented)
+            MSButton("Start", systemImage: "waveform", isFullWidth: true) {
+                start(picked)
+            }
+            .disabled(trimmedTitle.isEmpty)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        } header: {
+            Text("Details")
+        } footer: {
+            Text("The audio stays on this iPhone. Keep SmartBrief open while it transcribes.")
+        }
+    }
+
+    private var trimmedTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func handleFile(_ result: Result<URL, any Error>) {
+        switch result {
+        case .success(let url):
+            select(PickedMedia(url: url, source: .file))
+        case .failure(let error):
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func loadVideo(_ item: PhotosPickerItem) async {
+        isLoadingVideo = true
+        defer {
+            isLoadingVideo = false
+            photosItem = nil
+        }
+        do {
+            guard let movie = try await item.loadTransferable(type: PickedMovie.self) else {
+                errorMessage = String(localized: "This video could not be loaded")
+                return
+            }
+            select(PickedMedia(url: movie.url, source: .photos))
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func select(_ media: PickedMedia) {
+        errorMessage = nil
+        if picked != media {
+            picked?.discardTemporaryCopy()
+        }
+        picked = media
+        title = media.source == .photos ? String(localized: "Video \(Date.now.formatted(date: .abbreviated, time: .shortened))") : media.suggestedTitle
+    }
+
+    private func start(_ picked: PickedMedia) {
+        didStart = true
+        onStart(ImportRequest(
+            url: picked.url,
+            title: trimmedTitle,
+            source: picked.source,
+            locale: language.locale,
+            deletesFileWhenDone: picked.isTemporaryCopy
+        ))
+    }
+}
+
+#Preview {
+    ImportSourceView(onStart: { _ in }, onCancel: {})
+        .msTheme(.standard)
+}

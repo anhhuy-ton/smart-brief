@@ -1,0 +1,53 @@
+//
+//  ImportTestEnvironment.swift
+//  SmartBriefTests
+//
+//  An in-memory store, a temp audio folder and the 1-minute test clip,
+//  wired into AppDependencies with a scripted transcriber.
+//
+
+import Foundation
+import SwiftData
+import Testing
+@testable import SmartBrief
+
+private final class ImportTestBundleToken {}
+
+@MainActor
+struct ImportTestEnvironment {
+    let container: ModelContainer
+    let extractor: AudioExtractor
+
+    init() throws {
+        container = try ModelContainer(
+            for: Brief.self, BriefSegment.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+        )
+        let workDirectory = FileManager.default.temporaryDirectory.appending(path: "ImportTests-\(UUID().uuidString)")
+        extractor = AudioExtractor(audioDirectory: workDirectory.appending(path: "Audio"))
+    }
+
+    var context: ModelContext { container.mainContext }
+
+    func dependencies(_ transcriber: ScriptedSpeechTranscriber = .sample) -> AppDependencies {
+        AppDependencies(container: container, extractor: extractor, transcriber: transcriber)
+    }
+
+    func clipRequest(title: String = "Quang hợp") throws -> ImportRequest {
+        let url = try #require(Bundle(for: ImportTestBundleToken.self).url(forResource: "clip-en-1min", withExtension: "m4a"))
+        return ImportRequest(url: url, title: title, source: .file, locale: Locale(identifier: "vi"))
+    }
+
+    func briefs() throws -> [Brief] {
+        try context.fetch(FetchDescriptor<Brief>())
+    }
+
+    /// Waits on the main actor until `condition` holds, or fails after 5 seconds.
+    func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            try #require(ContinuousClock.now < deadline, "Timed out")
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+}
