@@ -162,38 +162,38 @@ Unranked ideas:
 
 ```
 SmartBrief/
-├── App/                 SmartBriefApp, AppCoordinator, dependency container
-├── Coordinators/        LibraryCoordinator, CaptureCoordinator, StudyCoordinator (later)
-├── RecordingWidget/     Live Activity (widget extension target)
-├── Shared/              code in both the app and the widget
-├── Features/
-│   ├── Library/         View + ViewModel
-│   ├── Capture/         Record, Import
+├── SmartBrief/          SmartBriefApp (entry point)
+├── App/                 coordinators, tabs, dependency container, theme
+├── Features/            SwiftUI screens and their view models
+│   ├── Library/         list, record button, unfinished recordings
+│   ├── Import/          source picker, processing
+│   ├── Recording/
 │   ├── Transcript/
-│   ├── Summary/
-│   ├── Quiz/
-│   ├── Flashcards/
-│   └── Settings/        storage, about
-├── AI/
-│   ├── Speech/
-│   │   ├── SpeechTranscribing.swift      protocol + neutral types
-│   │   ├── WhisperKit/                   WhisperKitTranscriber
-│   │   └── Apple/                        later (SpeechAnalyzer)
-│   └── LLM/
-│       ├── LanguageModelProviding.swift  protocol + neutral types
-│       ├── Apple/                        FoundationModelsProvider, @Generable twins
-│       └── Cloud/                        later
-├── Services/
-│   ├── Generation/      SummarizationService, QuizService, FlashcardService (use LanguageModelProviding)
+│   ├── Settings/        storage, about
+│   ├── Summary/         week 3
+│   └── Shared/          display names and pickers used by several screens
+├── Services/            no UI
+│   ├── Import/          ImportJob, ImportService
+│   ├── Recording/       RecordingController, RecordingStore, LiveTranscript, RecordingActivity
+│   ├── Generation/      SummarizationService, Prompts
+│   │   └── Apple/       @Generable twins of the app's models
 │   ├── Chunking/        TranscriptChunker (sized from the provider's context window)
-│   ├── Audio/           Player, AudioExtractor
-│   ├── Recording/       RecordingController, RecordingStore, SegmentedAudioWriter, MicrophoneCapture
-│   └── Review/          SpacedRepetitionScheduler
-├── Models/              SwiftData models, Codable Summary/Quiz/Flashcard
+│   ├── Audio/           AudioExtractor, Player (later)
+│   └── Storage/         StorageService
+├── Models/              SwiftData models, Codable summary and quiz types
+├── AI/                  engines behind protocols; knows nothing about SmartBrief's models
+│   ├── Speech/          SpeechTranscribing, WhisperKit/, Apple/ (later)
+│   └── LLM/             LanguageModelProviding, Apple/, Cloud/ (later)
+├── Shared/              code in both the app and the widget
+├── RecordingWidget/     Live Activity (widget extension target)
 └── Resources/
 ```
 
-Only the `AI/*/Apple`, `AI/*/WhisperKit` and `AI/*/Cloud` folders may import `Speech`, `FoundationModels`, `WhisperKit` or a cloud SDK. Everything else sees only the protocols. Later this boundary can become its own local SPM package (`SmartBriefAI`) so the compiler enforces it.
+Dependencies point down: `App` → `Features` → `Services` → `Models` → `AI`. `AI` uses nothing from the other folders.
+
+Only the `AI/*/Apple`, `AI/*/WhisperKit` and `AI/*/Cloud` folders may import `Speech`, `FoundationModels`, `WhisperKit` or a cloud SDK. The one exception is `Services/Generation/Apple`, whose `@Generable` twins need `FoundationModels`. Everything else sees only the protocols.
+
+No local packages yet. `AI` becomes one (`SmartBriefAI`) when a second provider arrives, another target needs it, or builds get too slow.
 
 ### AI providers
 
@@ -219,8 +219,8 @@ Phase 1 adds `transcribeLive(...)`, fed by the recorder's audio. Full code is in
 
 - **Neutral types:** `TranscriptSegment` (text, start, end, confidence), `TranscriptUpdate` (volatile or final text), `ProviderAvailability` (`available`, `needsDownload`, `unsupportedDevice`, `unsupportedLocale`, `disabledByUser`), and `ModelCapabilities` (`contextWindowTokens`, `isOnDevice`).
 - **Shared error type:** each adapter maps its own errors (Foundation Models guardrail and context-window errors, WhisperKit model errors, HTTP errors) to one `AIError` enum, so features handle errors once.
-- **Structured output:** `@Generable` only exists in Foundation Models, so app models stay plain `Codable` (`StructuredOutput`). The Apple adapter keeps a `@Generable` twin with the same property names, generates with its schema, and decodes the JSON into the app model. A cloud adapter would add its own JSON Schema protocol the same way. Text streams; typed results come back whole. The January build animates the finished summary in; partial typed streaming can come later if needed.
-- **Prompts** live in one place (`Prompts/`), written in plain text, so they can be tuned per provider.
+- **Structured output:** `@Generable` only exists in Foundation Models, so app models stay plain `Codable` (`StructuredOutput`). Each app model has a `@Generable` twin with the same property names in `Services/Generation/Apple`. The Apple adapter generates with its schema and decodes the JSON into the app model. A cloud adapter would add its own JSON Schema protocol the same way. Text streams; typed results come back whole. The January build animates the finished summary in; partial typed streaming can come later if needed.
+- **Prompts** live in one place (`Services/Generation/Prompts.swift`), written in plain text, so they can be tuned per provider.
 - **Keep the protocols small.** Check every method against "could another engine (Apple, a cloud API) do this?" before adding it.
 
 - **Coordinators** own navigation (`NavigationStack` path, sheets), build view models, and inject services. Views never push screens themselves.

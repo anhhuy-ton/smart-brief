@@ -1,6 +1,6 @@
 # Phase 0 Guide — Foundations and Spikes
 
-Full per-file reference code: [Reference/](Reference/README.md).
+The per-file reference code was removed once the real code replaced it; it is in git history up to commit `98e5dc8`.
 
 This guide walks through Phase 0 of [ROADMAP.md](../ROADMAP.md): project setup, adding MoonUI and WhisperKit, the AI protocols, the adapters (WhisperKit for speech, Apple Foundation Models for text), and the spikes that answer the risky questions. UI is left out on purpose.
 

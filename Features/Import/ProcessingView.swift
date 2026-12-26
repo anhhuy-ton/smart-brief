@@ -101,6 +101,6 @@ struct ProcessingView: View {
     }
 
     private func subtitle(for details: ImportDetails) -> String {
-        [details.source.importTitle, ImportLanguage.title(for: details.locale)].joined(separator: " · ")
+        [details.source.importTitle, SpeechLanguage.title(for: details.locale)].joined(separator: " · ")
     }
 }

@@ -15,7 +15,7 @@ struct ImportSourceView: View {
     @Environment(\.msTheme) private var theme
     @State private var picked: PickedMedia?
     @State private var title = ""
-    @State private var language = ImportLanguage.deviceDefault
+    @State private var language = SpeechLanguage.deviceDefault
     @State private var isFileImporterPresented = false
     @State private var photosItem: PhotosPickerItem?
     @State private var isLoadingVideo = false
@@ -96,7 +96,7 @@ struct ImportSourceView: View {
             MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: picked.source.tileColor)
             MSTextField("Title", text: $title, variant: .plain)
             Picker("Language", selection: $language) {
-                ForEach(ImportLanguage.allCases) { language in
+                ForEach(SpeechLanguage.allCases) { language in
                     Text(language.title).tag(language)
                 }
             }

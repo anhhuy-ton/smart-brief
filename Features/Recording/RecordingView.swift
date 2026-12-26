@@ -65,10 +65,10 @@ struct RecordingView: View {
             if let session = recorder.session, recorder.state != .saving {
                 Menu {
                     Picker("Language", selection: language(of: session)) {
-                        ForEach(ImportLanguage.allCases) { Text(verbatim: $0.title).tag($0) }
+                        ForEach(SpeechLanguage.allCases) { Text(verbatim: $0.title).tag($0) }
                     }
                 } label: {
-                    Label(ImportLanguage.title(for: session.locale), systemImage: "globe")
+                    Label(SpeechLanguage.title(for: session.locale), systemImage: "globe")
                 }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.capsule)
@@ -182,11 +182,11 @@ struct RecordingView: View {
         }
     }
 
-    private func language(of session: RecordingSession) -> Binding<ImportLanguage> {
+    private func language(of session: RecordingSession) -> Binding<SpeechLanguage> {
         Binding {
-            ImportLanguage(rawValue: session.locale.language.languageCode?.identifier ?? "") ?? .deviceDefault
+            SpeechLanguage(rawValue: session.locale.language.languageCode?.identifier ?? "") ?? .deviceDefault
         } set: { language in
-            ImportLanguage.lastRecorded = language
+            SpeechLanguage.lastRecorded = language
             recorder.setLocale(language.locale)
         }
     }

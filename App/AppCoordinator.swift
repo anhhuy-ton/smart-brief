@@ -124,7 +124,7 @@ final class AppCoordinator: MSCoordinator {
     func startRecording(continuing recording: UnfinishedRecording? = nil) -> Task<Void, Never> {
         importJob.cancel()
         present(.fullScreenCover(.recording))
-        return Task { await recorder.start(locale: ImportLanguage.lastRecorded.locale, continuing: recording) }
+        return Task { await recorder.start(locale: SpeechLanguage.lastRecorded.locale, continuing: recording) }
     }
 
     /// Saves the recording, then transcribes it. If saving fails, the recording screen stays and explains.
