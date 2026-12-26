@@ -17,6 +17,8 @@ private final class ImportTestBundleToken {}
 struct ImportTestEnvironment {
     let container: ModelContainer
     let extractor: AudioExtractor
+    let recordings: RecordingStore
+    let capture = FakeAudioCapture()
 
     init() throws {
         container = try ModelContainer(
@@ -25,12 +27,30 @@ struct ImportTestEnvironment {
         )
         let workDirectory = FileManager.default.temporaryDirectory.appending(path: "ImportTests-\(UUID().uuidString)")
         extractor = AudioExtractor(audioDirectory: workDirectory.appending(path: "Audio"))
+        recordings = RecordingStore(directory: workDirectory.appending(path: "Recordings"))
     }
 
     var context: ModelContext { container.mainContext }
 
     func dependencies(_ transcriber: ScriptedSpeechTranscriber = .sample) -> AppDependencies {
-        AppDependencies(container: container, extractor: extractor, transcriber: transcriber)
+        AppDependencies(
+            container: container,
+            extractor: extractor,
+            transcriber: transcriber,
+            recordings: recordings,
+            capture: capture,
+            space: RecordingSpace { nil }
+        )
+    }
+
+    func recorder(freeBytes: @escaping @Sendable () -> Int64? = { nil }) -> RecordingController {
+        RecordingController(
+            store: recordings,
+            capture: capture,
+            space: RecordingSpace(freeBytes: freeBytes),
+            audioDirectory: extractor.audioDirectory,
+            context: context
+        )
     }
 
     func clipRequest(title: String = "Quang hợp") throws -> ImportRequest {

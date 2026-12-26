@@ -18,11 +18,13 @@ final class AppCoordinator: MSCoordinator {
     @Published var presentation: MSPresentation<AppRoute>?
 
     let importJob: ImportJob
+    let recorder: RecordingController
     private let dependencies: AppDependencies
     private var cancellables = Set<AnyCancellable>()
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
+        recorder = dependencies.recorder
         importJob = ImportJob(service: dependencies.importService, transcriber: dependencies.transcriber)
         importJob.$state
             .sink { [weak self] state in
@@ -35,8 +37,12 @@ final class AppCoordinator: MSCoordinator {
     func rootView() -> some View {
         LibraryView(
             importJob: importJob,
+            recorder: recorder,
             onSelect: { [weak self] id in self?.showBrief(id) },
             onImport: { [weak self] in self?.showImport() },
+            onRecord: { [weak self] in self?.startRecording() },
+            onSaveRecording: { [weak self] in self?.saveRecording($0) },
+            onContinueRecording: { [weak self] in self?.startRecording(continuing: $0) },
             onDelete: { [weak self] id in self?.deleteBrief(id) }
         )
     }
@@ -62,6 +68,12 @@ final class AppCoordinator: MSCoordinator {
                 onRetry: { [weak self] briefID in self?.retry(briefID) },
                 onClose: { [weak self] in self?.closeImport() }
             )
+        case .recording:
+            RecordingView(
+                recorder: recorder,
+                onStop: { [weak self] in self?.stopRecording() },
+                onClose: { [weak self] in self?.closeRecording() }
+            )
         }
     }
 
@@ -79,6 +91,47 @@ final class AppCoordinator: MSCoordinator {
         importJob.reset()
         guard importJob.start(request) != nil else { return }
         push(.processing)
+    }
+
+    /// A lecture does not wait: recording starts at once and stops any import, which can be tried again later.
+    @discardableResult
+    func startRecording(continuing recording: UnfinishedRecording? = nil) -> Task<Void, Never> {
+        importJob.cancel()
+        present(.fullScreenCover(.recording))
+        return Task { await recorder.start(locale: ImportLanguage.lastRecorded.locale, continuing: recording) }
+    }
+
+    /// Saves the recording, then transcribes it. If saving fails, the recording screen stays and explains.
+    @discardableResult
+    func stopRecording() -> Task<Void, Never> {
+        Task {
+            let brief = await recorder.finish()
+            if recorder.state == .idle { dismiss() }
+            if let brief { await transcribe(brief) }
+        }
+    }
+
+    @discardableResult
+    func saveRecording(_ recording: UnfinishedRecording) -> Task<Void, Never> {
+        Task {
+            if let brief = await recorder.save(recording) {
+                await transcribe(brief)
+            } else if case .failed = recorder.state {
+                present(.fullScreenCover(.recording))
+            }
+        }
+    }
+
+    @discardableResult
+    func closeRecording() -> Task<Void, Never> {
+        dismiss()
+        return Task { await recorder.closeFailure() }
+    }
+
+    private func transcribe(_ brief: Brief) async {
+        guard brief.status != .ready else { return showBrief(brief.id) }
+        await importJob.cancelAndWait()
+        retry(brief.id)
     }
 
     /// Runs transcription again for a failed Brief, from its Transcript or from Processing.

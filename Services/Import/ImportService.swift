@@ -51,6 +51,19 @@ final class ImportService {
         try await transcribe(brief, onProgress: onProgress)
     }
 
+    /// Marks imports that were cut off when the app closed as failed, so they can be tried again.
+    /// Call at launch, before any import runs.
+    func failInterruptedImports() throws {
+        let importing = BriefStatus.importing.rawValue
+        let transcribing = BriefStatus.transcribing.rawValue
+        let interrupted = try context.fetch(FetchDescriptor<Brief>(
+            predicate: #Predicate { $0.statusRaw == importing || $0.statusRaw == transcribing }
+        ))
+        guard !interrupted.isEmpty else { return }
+        interrupted.forEach { $0.markFailed(.cancelled) }
+        try context.save()
+    }
+
     /// Deletes the Brief, its segments and its audio file.
     func delete(_ brief: Brief) throws {
         if let audioURL = brief.audioURL(in: extractor.audioDirectory) {
