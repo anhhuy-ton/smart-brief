@@ -32,7 +32,7 @@ struct ProcessingView: View {
                 }
             }
             notice
-            Section("Preparing your brief") {
+            Section {
                 if stages.showsDownload {
                     ProcessingStageRow(title: "Download speech model", status: stages.download) {
                         if case .downloadingModel(let fraction) = job.state {
@@ -49,8 +49,11 @@ struct ProcessingView: View {
                             .monospacedDigit()
                     }
                 }
+            } header: {
+                Text("Preparing your brief")
+            } footer: {
+                actions
             }
-            actions
         }
         .listStyle(.insetGrouped)
         .navigationTitle("Preparing a brief")
@@ -69,26 +72,20 @@ struct ProcessingView: View {
         }
     }
 
-    @ViewBuilder
+    /// Sits in the footer because the list clips its rows to the section's corner radius, which cuts the buttons' corners.
     private var actions: some View {
-        if job.isRunning {
-            Section {
+        VStack(spacing: theme.spacing.small) {
+            if job.isRunning {
                 MSButton("Cancel import", variant: .bordered, role: .destructive, isFullWidth: true, action: onCancel)
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-        } else if case .failed(_, _, let briefID) = job.state {
-            Section {
-                VStack(spacing: theme.spacing.small) {
-                    if let briefID {
-                        MSButton("Try again", systemImage: "arrow.clockwise", isFullWidth: true) { onRetry(briefID) }
-                    }
-                    MSButton("Close", variant: .bordered, isFullWidth: true, action: onClose)
+            } else if case .failed(_, _, let briefID) = job.state {
+                if let briefID {
+                    MSButton("Try again", systemImage: "arrow.clockwise", isFullWidth: true) { onRetry(briefID) }
                 }
+                MSButton("Close", variant: .bordered, isFullWidth: true, action: onClose)
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
         }
+        .padding(.top)
+        .listRowInsets(EdgeInsets())
     }
 
     private func bannerSection(_ banner: MSBanner) -> some View {

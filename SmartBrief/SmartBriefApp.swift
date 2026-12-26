@@ -11,6 +11,7 @@ import SwiftUI
 
 @main
 struct SmartBriefApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let dependencies: AppDependencies
 
     init() {
@@ -24,7 +25,8 @@ struct SmartBriefApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView(dependencies: dependencies)
-                .msTheme(.standard)
+                .msTheme(.smartBrief)
+                .roundedFont()
         }
         .modelContainer(dependencies.container)
     }

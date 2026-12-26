@@ -15,7 +15,7 @@ struct LibraryRow: View {
             "\(brief.title)",
             subtitle: subtitle,
             systemImage: brief.source.systemImage,
-            tileColor: .indigo,
+            tileColor: .gray,
             accessory: .disclosure,
             action: onTap
         )

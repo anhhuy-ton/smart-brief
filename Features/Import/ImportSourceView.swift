@@ -93,7 +93,7 @@ struct ImportSourceView: View {
 
     private func detailsSection(for picked: PickedMedia) -> some View {
         Section {
-            MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: .indigo)
+            MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: .gray)
             MSTextField("Title", text: $title, variant: .plain)
             Picker("Language", selection: $language) {
                 ForEach(ImportLanguage.allCases) { language in
@@ -101,17 +101,25 @@ struct ImportSourceView: View {
                 }
             }
             .pickerStyle(.segmented)
+        } header: {
+            Text("Details")
+        } footer: {
+            startFooter(for: picked)
+        }
+    }
+
+    /// Sits in the footer because the list clips its rows to the section's corner radius, which cuts the button's corners.
+    private func startFooter(for picked: PickedMedia) -> some View {
+        VStack(alignment: .leading, spacing: theme.spacing.small) {
             MSButton("Start", systemImage: "waveform", isFullWidth: true) {
                 start(picked)
             }
             .disabled(trimmedTitle.isEmpty)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-        } header: {
-            Text("Details")
-        } footer: {
             Text("The audio stays on this iPhone. Keep SmartBrief open while it transcribes.")
+                .padding(.horizontal)
         }
+        .padding(.top)
+        .listRowInsets(EdgeInsets())
     }
 
     private var trimmedTitle: String {
@@ -167,5 +175,5 @@ struct ImportSourceView: View {
 
 #Preview {
     ImportSourceView(onStart: { _ in }, onCancel: {})
-        .msTheme(.standard)
+        .msTheme(.smartBrief)
 }
