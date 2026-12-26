@@ -5,11 +5,11 @@
 //  The running recording: time, waveform, live text and stop.
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct RecordingView: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var recorder: RecordingController
@@ -38,7 +38,7 @@ struct RecordingView: View {
         }
         .padding(theme.spacing.large)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .msBackground(\.background)
+        .adBackground(\.background)
         .sensoryFeedback(trigger: recorder.state) { old, new in
             switch (old, new) {
             case (.starting, .recording): .impact(weight: .medium)
@@ -82,18 +82,18 @@ struct RecordingView: View {
         switch recorder.state {
         case .recording:
             HStack(spacing: theme.spacing.small) {
-                Circle().msForeground(\.destructive).frame(width: 10, height: 10)
-                MSText("Recording", style: .headline)
+                Circle().adForeground(\.destructive).frame(width: 10, height: 10)
+                ADText("Recording", style: .headline)
             }
         case .interrupted:
-            MSText("Paused", style: .headline, color: \.warning)
+            ADText("Paused", style: .headline, color: \.warning)
         case .saving:
             HStack(spacing: theme.spacing.small) {
                 ProgressView()
-                MSText("Saving", style: .headline, color: \.secondaryLabel)
+                ADText("Saving", style: .headline, color: \.secondaryLabel)
             }
         case .idle, .starting:
-            MSText("Starting", style: .headline, color: \.secondaryLabel)
+            ADText("Starting", style: .headline, color: \.secondaryLabel)
         case .failed:
             EmptyView()
         }
@@ -111,8 +111,8 @@ struct RecordingView: View {
 
     private var interruption: some View {
         VStack(spacing: theme.spacing.medium) {
-            MSText("A call or another app is using the microphone. Everything so far is saved.", color: \.secondaryLabel)
-            MSButton("Keep recording", systemImage: "mic.fill", variant: .bordered) { recorder.resume() }
+            ADText("A call or another app is using the microphone. Everything so far is saved.", color: \.secondaryLabel)
+            ADButton("Keep recording", systemImage: "mic.fill", variant: .bordered) { recorder.resume() }
         }
         .multilineTextAlignment(.center)
         .frame(maxHeight: .infinity, alignment: .top)
@@ -122,10 +122,10 @@ struct RecordingView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing.small) {
                 ForEach(Array(liveTranscript.settled.enumerated()), id: \.offset) { _, sentence in
-                    MSText(verbatim: sentence, style: .title3, color: \.secondaryLabel)
+                    ADText(verbatim: sentence, style: .title3, color: \.secondaryLabel)
                 }
                 if !liveTranscript.current.isEmpty {
-                    MSText(verbatim: liveTranscript.current, style: .title3)
+                    ADText(verbatim: liveTranscript.current, style: .title3)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -138,16 +138,16 @@ struct RecordingView: View {
 
     private func failureView(_ failure: RecordingFailure) -> some View {
         VStack(spacing: theme.spacing.medium) {
-            MSText(verbatim: failure.title, style: .title2)
-            MSText(verbatim: failure.message, color: \.secondaryLabel)
+            ADText(verbatim: failure.title, style: .title2)
+            ADText(verbatim: failure.message, color: \.secondaryLabel)
             if failure.hasAudio {
-                MSButton(failure == .saveFailed ? "Try again" : "Save and transcribe", isFullWidth: true, action: onStop)
+                ADButton(failure == .saveFailed ? "Try again" : "Save and transcribe", isFullWidth: true, action: onStop)
             } else if failure == .microphoneDenied {
-                MSButton("Open Settings", isFullWidth: true) {
+                ADButton("Open Settings", isFullWidth: true) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
             }
-            MSButton("Close", variant: .bordered, isFullWidth: true, action: onClose)
+            ADButton("Close", variant: .bordered, isFullWidth: true, action: onClose)
         }
         .multilineTextAlignment(.center)
     }
@@ -159,7 +159,7 @@ struct RecordingView: View {
             VStack(spacing: theme.spacing.medium) {
                 Button(action: onStop) {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .msForeground(\.destructive)
+                        .adForeground(\.destructive)
                         .frame(width: 36, height: 36)
                         .frame(width: 92, height: 92)
                         .overlay(Circle().strokeBorder(.quaternary, lineWidth: 4))
@@ -169,11 +169,11 @@ struct RecordingView: View {
                 .accessibilityLabel("Stop and transcribe")
 
                 if recorder.isSpaceLow {
-                    MSText("Storage is running low. Recording stops before it is full.", style: .subheadline, color: \.warning)
+                    ADText("Storage is running low. Recording stops before it is full.", style: .subheadline, color: \.warning)
                 } else {
                     Label("Lock your phone. It keeps recording.", systemImage: "lock")
                         .font(.subheadline)
-                        .msForeground(\.secondaryLabel)
+                        .adForeground(\.secondaryLabel)
                 }
             }
             .multilineTextAlignment(.center)

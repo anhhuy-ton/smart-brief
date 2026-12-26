@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import MoonStyle
+import AtlasDesign
 
 extension BriefSource {
     var systemImage: String {
@@ -15,7 +15,7 @@ extension BriefSource {
         }
     }
 
-    var tileColor: MSIconTileColor {
+    var tileColor: ADIconTileColor {
         switch self {
         case .file: .indigo
         case .photos: .blue

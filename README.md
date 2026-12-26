@@ -56,7 +56,7 @@ flowchart TB
 |---|---|---|
 | `App` | Creates services, owns navigation, starts and stops work | The only place that picks a real AI engine |
 | `Features` | Shows state and reports what the user did | Screens never open other screens themselves |
-| `Services` | Records, imports, transcribes, measures storage | No SwiftUI, no MoonStyle |
+| `Services` | Records, imports, transcribes, measures storage | No SwiftUI, no Atlas Design |
 | `Models` | Saved data and generated content | Knows nothing about services |
 | `AI` | Speech-to-text and text generation | Knows nothing about SmartBrief's models |
 | `Shared` | Code built into both the app and the widget | Small, with no app logic |
@@ -96,7 +96,7 @@ sequenceDiagram
 
 ## Built with
 
-SwiftUI, SwiftData, Combine, ActivityKit, [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), Apple Foundation Models and [MoonStyle](https://github.com/anhhuy-ton/MoonUI).
+SwiftUI, SwiftData, Combine, ActivityKit, [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), Apple Foundation Models and [Atlas Design](https://github.com/anhhuy-ton/atlas-design).
 
 ## Run it
 

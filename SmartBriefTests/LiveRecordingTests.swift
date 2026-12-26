@@ -7,7 +7,7 @@
 
 import AVFoundation
 import Foundation
-import MoonStyle
+import AtlasDesign
 import SwiftData
 import Testing
 @testable import SmartBrief

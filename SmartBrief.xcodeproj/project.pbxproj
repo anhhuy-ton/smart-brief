@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		962C256430C1BC7300689071 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 962C256330C1BC7300689071 /* WhisperKit */; };
-		962C25A230C1C00000689071 /* MoonStyle in Frameworks */ = {isa = PBXBuildFile; productRef = 962C25A130C1C00000689071 /* MoonStyle */; };
+		962C25A230C1C00000689071 /* AtlasDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 962C25A130C1C00000689071 /* AtlasDesign */; };
 		962C25B030C1D00000689071 /* RecordingWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 962C25B130C1D00000689071 /* RecordingWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -121,7 +121,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				962C256430C1BC7300689071 /* WhisperKit in Frameworks */,
-				962C25A230C1C00000689071 /* MoonStyle in Frameworks */,
+				962C25A230C1C00000689071 /* AtlasDesign in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -208,7 +208,7 @@
 			name = SmartBrief;
 			packageProductDependencies = (
 				962C256330C1BC7300689071 /* WhisperKit */,
-				962C25A130C1C00000689071 /* MoonStyle */,
+				962C25A130C1C00000689071 /* AtlasDesign */,
 			);
 			productName = SmartBrief;
 			productReference = 962C252330C1B0D800689071 /* SmartBrief.app */;
@@ -318,7 +318,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */,
-				962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "MoonUI" */,
+				962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "atlas-design" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 962C252430C1B0D800689071 /* Products */;
@@ -806,12 +806,12 @@
 				minimumVersion = 1.1.1;
 			};
 		};
-		962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "MoonUI" */ = {
+		962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "atlas-design" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/anhhuy-ton/MoonUI";
+			repositoryURL = "https://github.com/anhhuy-ton/atlas-design";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 3.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -822,10 +822,10 @@
 			package = 962C256230C1BC7300689071 /* XCRemoteSwiftPackageReference "argmax-oss-swift" */;
 			productName = WhisperKit;
 		};
-		962C25A130C1C00000689071 /* MoonStyle */ = {
+		962C25A130C1C00000689071 /* AtlasDesign */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "MoonUI" */;
-			productName = MoonStyle;
+			package = 962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "atlas-design" */;
+			productName = AtlasDesign;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

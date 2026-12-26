@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import MoonStyle
+import AtlasDesign
 import os
 import SwiftData
 import Testing

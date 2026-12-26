@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct SettingsView: View {
@@ -13,7 +13,7 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                MSListRow(
+                ADListRow(
                     "Storage",
                     subtitle: storage.usage.map { "\($0.total.fileSize)" },
                     systemImage: "internaldrive.fill",
@@ -23,13 +23,13 @@ struct SettingsView: View {
                 )
             }
             Section {
-                MSListRow(
+                ADListRow(
                     "Private by design",
                     subtitle: "Your audio stays on this iPhone.",
                     systemImage: "lock.fill",
                     tileColor: .green
                 )
-                MSListRow("Version", accessory: .value("\(Self.version)"))
+                ADListRow("Version", accessory: .value("\(Self.version)"))
             } header: {
                 Text("About")
             }

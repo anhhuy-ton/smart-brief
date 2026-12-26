@@ -3,12 +3,12 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 /// What takes up the space, as one bar. Colors match the tiles of the rows below it.
 struct StorageBar: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let usage: StorageUsage
 
@@ -44,7 +44,7 @@ struct StorageBar: View {
                 Circle().fill(part.color).frame(width: 9, height: 9)
                 Text(part.name)
                     .font(.footnote)
-                    .msForeground(\.secondaryLabel)
+                    .adForeground(\.secondaryLabel)
                     .lineLimit(1)
             }
         }
@@ -52,9 +52,9 @@ struct StorageBar: View {
 
     private var parts: [Part] {
         [
-            Part(id: "audio", name: "Audio", bytes: usage.audio + usage.unfinishedRecordings, color: MSIconTileColor.pink.color),
-            Part(id: "models", name: "Speech model", bytes: usage.models, color: MSIconTileColor.blue.color),
-            Part(id: "temporary", name: "Temporary", bytes: usage.temporary, color: MSIconTileColor.orange.color)
+            Part(id: "audio", name: "Audio", bytes: usage.audio + usage.unfinishedRecordings, color: ADIconTileColor.pink.color),
+            Part(id: "models", name: "Speech model", bytes: usage.models, color: ADIconTileColor.blue.color),
+            Part(id: "temporary", name: "Temporary", bytes: usage.temporary, color: ADIconTileColor.orange.color)
         ].filter { $0.bytes > 0 }
     }
 

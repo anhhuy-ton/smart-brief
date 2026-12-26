@@ -3,13 +3,13 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 /// The app's main action, always within reach at the bottom of the Library.
 struct RecordButton: View {
-    @Environment(\.msTheme) private var theme
-    @Environment(\.msColors) private var colors
+    @Environment(\.adTheme) private var theme
+    @Environment(\.adColors) private var colors
     let action: () -> Void
 
     var body: some View {
@@ -20,7 +20,7 @@ struct RecordButton: View {
                     .foregroundStyle(colors.onTint)
                     .frame(width: 92, height: 92)
                     .background(colors.tint, in: Circle())
-                MSText("Record a lecture", style: .subheadline, weight: .semibold)
+                ADText("Record a lecture", style: .subheadline, weight: .semibold)
             }
         }
         .buttonStyle(.plain)

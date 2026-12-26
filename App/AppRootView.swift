@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct AppRootView: View {
@@ -15,10 +15,10 @@ struct AppRootView: View {
     var body: some View {
         TabView {
             Tab("Library", systemImage: "waveform") {
-                MSCoordinatorView(coordinator)
+                ADCoordinatorView(coordinator)
             }
             Tab("Settings", systemImage: "gearshape") {
-                MSCoordinatorView(settings)
+                ADCoordinatorView(settings)
             }
         }
         .onChange(of: scenePhase) { _, phase in

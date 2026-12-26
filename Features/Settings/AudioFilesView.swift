@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftData
 import SwiftUI
 
@@ -23,7 +23,7 @@ struct AudioFilesView: View {
     var body: some View {
         Group {
             if briefs.isEmpty {
-                MSEmptyState(
+                ADEmptyState(
                     systemImage: "waveform",
                     title: "No audio to delete",
                     message: "Audio shows up here once its transcript is ready."
@@ -32,7 +32,7 @@ struct AudioFilesView: View {
                 List {
                     Section {
                         ForEach(sorted) { brief in
-                            MSListRow(
+                            ADListRow(
                                 "\(brief.title)",
                                 subtitle: "\(brief.createdAt.formatted(date: .abbreviated, time: .omitted)) · \(RecordingTime.text(brief.duration))",
                                 accessory: .value("\(size(of: brief).fileSize)")

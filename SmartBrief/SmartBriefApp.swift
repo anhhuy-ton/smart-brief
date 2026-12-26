@@ -5,7 +5,7 @@
 //  Created by Huy Ton on 3/12/26.
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftData
 import SwiftUI
 
@@ -29,7 +29,7 @@ struct SmartBriefApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView(coordinator: coordinator, settings: settings)
-                .msTheme(.smartBrief)
+                .adTheme(.smartBrief)
                 .roundedFont()
         }
         .modelContainer(dependencies.container)

@@ -3,11 +3,11 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct TranscriptSegmentRow: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     let segment: BriefSegment
 
     var body: some View {
@@ -16,7 +16,7 @@ struct TranscriptSegmentRow: View {
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundStyle(Midnight.violet)
-            MSText(verbatim: segment.text)
+            ADText(verbatim: segment.text)
         }
     }
 

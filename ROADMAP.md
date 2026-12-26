@@ -22,7 +22,7 @@ Drafted 2026-12-03, refocused 2026-12-26. Assumes about 10 hours a week, coding 
 | Learning features | None in the January build. Then quiz, lecture Q&A, and flashcards, in that order |
 | Languages | English and Vietnamese |
 | Architecture | MVVM-C with Combine |
-| Design system | [MoonStyle](https://github.com/anhhuy-ton/MoonUI) 2.0.0 via SPM (repo still named MoonUI; type prefix `MS`) |
+| Design system | [Atlas Design](https://github.com/anhhuy-ton/atlas-design) 3.0.0 via SPM (type prefix `AD`) |
 | Storage | SwiftData, on the device only (iCloud sync later) |
 
 ## Timeline at a glance
@@ -41,7 +41,7 @@ Phase 1 has a fixed date: if it runs late, cut scope using the list at the end o
 
 ## Phase 0 — Foundations (done)
 
-Built: the AI protocols with WhisperKit and Foundation Models adapters, transcript chunking, `SummarizationService` (tested, not yet connected to the app), SwiftData models, file and Photos import with Whisper model download, the library, processing and transcript screens, and the MoonStyle coordinator.
+Built: the AI protocols with WhisperKit and Foundation Models adapters, transcript chunking, `SummarizationService` (tested, not yet connected to the app), SwiftData models, file and Photos import with Whisper model download, the library, processing and transcript screens, and the Atlas Design coordinator.
 
 The English and Vietnamese spikes were reported as passing on 2026-12-06. Background and code: [Docs/Phase0-Guide.md](Docs/Phase0-Guide.md).
 
@@ -235,23 +235,23 @@ You chose Combine, and Apple's new APIs are async. Keep the boundary clear:
 - View models start a `Task`, read the stream, and assign to `@Published` properties. Use Combine for what it is good at inside the view model: debounced search, combining several published values, and form validation.
 - Write one small adapter (`AsyncSequence` → `AnyPublisher`) only if you really need a publisher, and cancel the `Task` when the view model goes away.
 
-### Using MoonStyle
+### Using Atlas Design
 
-| SmartBrief need | MoonStyle part |
+| SmartBrief need | Atlas Design part |
 |---|---|
-| Library list, settings | `List` + `MSListRow`, `MSIconTile` |
-| Summary blocks | `MSCard` (`grouped`, `tinted`) |
-| Actions | `MSButton` (`prominent`, `bordered`, `plain`) |
-| Generation progress | `MSProgressBar`, native `ProgressView` |
-| Errors and notices | `MSBanner`, `MSToast`, `MSDialog` |
-| Empty library, AI unavailable | `MSEmptyState` |
-| Key terms, filters | `MSChip`, `MSFlowLayout` |
-| Options sheets | `msBottomSheet` |
+| Library list, settings | `List` + `ADListRow`, `ADIconTile` |
+| Summary blocks | `ADCard` (`grouped`, `tinted`) |
+| Actions | `ADButton` (`prominent`, `bordered`, `plain`) |
+| Generation progress | `ADProgressBar`, native `ProgressView` |
+| Errors and notices | `ADBanner`, `ADToast`, `ADDialog` |
+| Empty library, AI unavailable | `ADEmptyState` |
+| Key terms, filters | `ADChip`, `ADFlowLayout` |
+| Options sheets | `adBottomSheet` |
 
-Missing in MoonStyle, to add there generically (per its growth policy), each with tests and a Gallery screen:
+Missing in Atlas Design, to add there generically (per its growth policy), each with tests and a Gallery screen:
 
 - A record button and a waveform (Phase 1, week 2)
-- A skeleton/placeholder while the summary is generated, if `.msPlaceholder` is not enough (Phase 1, week 4)
+- A skeleton/placeholder while the summary is generated, if `.adPlaceholder` is not enough (Phase 1, week 4)
 - A flip card (with flashcards, after launch)
 
 ### Testing
@@ -259,7 +259,7 @@ Missing in MoonStyle, to add there generically (per its growth policy), each wit
 - Unit tests for view models with fake services, the chunking logic, recording recovery, and later the SM-2 scheduler.
 - Fake `SpeechTranscribing` and `LanguageModelProviding` implementations for tests and previews.
 - A shared contract test suite that every provider adapter must pass (same inputs, checks on output shape and error mapping), run by hand against the real engines.
-- Snapshot or preview checks for MoonStyle-based screens.
+- Snapshot or preview checks for Atlas Design-based screens.
 - Test the real model only by hand, with the saved test transcripts, since its output changes between runs.
 
 ## Risks
@@ -278,5 +278,5 @@ Missing in MoonStyle, to add there generically (per its growth policy), each wit
 | Slow generation on long content | Users give up | Show progress, keep work going in the background where iOS allows, save results |
 | Apple Intelligence-only devices | Smaller audience, review questions | Clear availability screen; explain in App Review notes |
 | Model gives wrong quiz answers | Users learn wrong things | Base questions on source text, show explanations, let users report a bad question |
-| MoonStyle changes break SmartBrief | Rework | Pin to semver tags; bump on purpose |
+| Atlas Design changes break SmartBrief | Rework | Pin to semver tags; bump on purpose |
 | 10h/week pace | Momentum loss | Small "done when" goals per week |

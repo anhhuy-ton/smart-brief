@@ -1,5 +1,5 @@
 {
-  "originHash" : "ba7d7d868075fb38be58ca645c5add6319d8130f131d770fe9e0de66a31feb90",
+  "originHash" : "70119ab9786161260729fc72a928649d118d4188a576bb87683440751bf27faf",
   "pins" : [
     {
       "identity" : "argmax-oss-swift",
@@ -11,12 +11,12 @@
       }
     },
     {
-      "identity" : "moonui",
+      "identity" : "atlas-design",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/anhhuy-ton/MoonUI",
+      "location" : "https://github.com/anhhuy-ton/atlas-design",
       "state" : {
-        "revision" : "84b0ac990b9480e78ec4c231208318d0b2960235",
-        "version" : "2.0.0"
+        "revision" : "11da0d18a4ec46652919e0759485bc86654ba67b",
+        "version" : "3.0.0"
       }
     },
     {

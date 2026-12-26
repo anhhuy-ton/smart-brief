@@ -2,6 +2,8 @@
 
 The per-file reference code was removed once the real code replaced it; it is in git history up to commit `5913931`.
 
+This guide is a record of Phase 0. MoonUI is now [Atlas Design](https://github.com/anhhuy-ton/atlas-design), with the module `AtlasDesign` and the prefix `AD`.
+
 This guide walks through Phase 0 of [ROADMAP.md](../ROADMAP.md): project setup, adding MoonUI and WhisperKit, the AI protocols, the adapters (WhisperKit for speech, Apple Foundation Models for text), and the spikes that answer the risky questions. UI is left out on purpose.
 
 All the code below was typechecked against the iOS 26.5 SDK (Xcode 26.6, Swift 6.3) and WhisperKit 1.1.1, with this project's settings: Swift 6, default actor isolation `MainActor`, approachable concurrency. It has not run on a device yet; that is what the spikes are for.

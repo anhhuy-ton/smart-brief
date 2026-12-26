@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct LibraryRow: View {
@@ -11,7 +11,7 @@ struct LibraryRow: View {
     let onTap: () -> Void
 
     var body: some View {
-        MSListRow(
+        ADListRow(
             "\(brief.title)",
             subtitle: subtitle,
             systemImage: brief.source.systemImage,

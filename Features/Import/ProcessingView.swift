@@ -7,11 +7,11 @@
 //  comes in Phase 2.
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct ProcessingView: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     @ObservedObject var job: ImportJob
     let onCancel: () -> Void
     let onRetry: (UUID) -> Void
@@ -26,8 +26,8 @@ struct ProcessingView: View {
             if let details = job.details {
                 Section {
                     VStack(alignment: .leading, spacing: theme.spacing.extraSmall) {
-                        MSText(verbatim: details.title, style: .title3, weight: .semibold)
-                        MSText(verbatim: subtitle(for: details), style: .subheadline, color: \.secondaryLabel)
+                        ADText(verbatim: details.title, style: .title3, weight: .semibold)
+                        ADText(verbatim: subtitle(for: details), style: .subheadline, color: \.secondaryLabel)
                     }
                 }
             }
@@ -37,7 +37,7 @@ struct ProcessingView: View {
                     ProcessingStageRow(title: "Download speech model", status: stages.download) {
                         if case .downloadingModel(let fraction) = job.state {
                             fractionBar(fraction)
-                            MSText("Downloaded once, then kept on this iPhone.", style: .footnote, color: \.secondaryLabel)
+                            ADText("Downloaded once, then kept on this iPhone.", style: .footnote, color: \.secondaryLabel)
                         }
                     }
                 }
@@ -45,7 +45,7 @@ struct ProcessingView: View {
                 ProcessingStageRow(title: "Transcribe", status: stages.transcribe) {
                     if case .transcribing(let fraction, let duration) = job.state {
                         fractionBar(fraction)
-                        MSText(verbatim: ProcessingStages.progressText(fraction: fraction, duration: duration), style: .footnote, color: \.secondaryLabel)
+                        ADText(verbatim: ProcessingStages.progressText(fraction: fraction, duration: duration), style: .footnote, color: \.secondaryLabel)
                             .monospacedDigit()
                     }
                 }
@@ -64,9 +64,9 @@ struct ProcessingView: View {
     private var notice: some View {
         switch job.state {
         case .failed(let failure, _, _):
-            bannerSection(MSBanner("\(failure.message)", title: "Import stopped", tone: .destructive, systemImage: "exclamationmark.triangle.fill"))
+            bannerSection(ADBanner("\(failure.message)", title: "Import stopped", tone: .destructive, systemImage: "exclamationmark.triangle.fill"))
         case .downloadingModel, .extracting, .transcribing:
-            bannerSection(MSBanner("Keep SmartBrief open. The import stops if the app goes to the background.", tone: .info, systemImage: "iphone"))
+            bannerSection(ADBanner("Keep SmartBrief open. The import stops if the app goes to the background.", tone: .info, systemImage: "iphone"))
         case .idle, .finished:
             EmptyView()
         }
@@ -76,19 +76,19 @@ struct ProcessingView: View {
     private var actions: some View {
         VStack(spacing: theme.spacing.small) {
             if job.isRunning {
-                MSButton("Cancel import", variant: .bordered, role: .destructive, isFullWidth: true, action: onCancel)
+                ADButton("Cancel import", variant: .bordered, role: .destructive, isFullWidth: true, action: onCancel)
             } else if case .failed(_, _, let briefID) = job.state {
                 if let briefID {
-                    MSButton("Try again", systemImage: "arrow.clockwise", isFullWidth: true) { onRetry(briefID) }
+                    ADButton("Try again", systemImage: "arrow.clockwise", isFullWidth: true) { onRetry(briefID) }
                 }
-                MSButton("Close", variant: .bordered, isFullWidth: true, action: onClose)
+                ADButton("Close", variant: .bordered, isFullWidth: true, action: onClose)
             }
         }
         .padding(.top)
         .listRowInsets(EdgeInsets())
     }
 
-    private func bannerSection(_ banner: MSBanner) -> some View {
+    private func bannerSection(_ banner: ADBanner) -> some View {
         Section {
             banner
         }
@@ -97,7 +97,7 @@ struct ProcessingView: View {
     }
 
     private func fractionBar(_ fraction: Double) -> some View {
-        MSProgressBar(value: Int((fraction * 100).rounded()), total: 100)
+        ADProgressBar(value: Int((fraction * 100).rounded()), total: 100)
     }
 
     private func subtitle(for details: ImportDetails) -> String {

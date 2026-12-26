@@ -8,14 +8,14 @@
 
 import Combine
 import Foundation
-import MoonStyle
+import AtlasDesign
 import SwiftData
 import SwiftUI
 
 @MainActor
-final class AppCoordinator: MSCoordinator {
+final class AppCoordinator: ADCoordinator {
     @Published var path: [AppRoute] = []
-    @Published var presentation: MSPresentation<AppRoute>?
+    @Published var presentation: ADPresentation<AppRoute>?
 
     let importJob: ImportJob
     let recorder: RecordingController

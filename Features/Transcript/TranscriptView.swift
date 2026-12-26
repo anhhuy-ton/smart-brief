@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftData
 import SwiftUI
 
@@ -23,7 +23,7 @@ struct TranscriptView: View {
             if let brief = briefs.first {
                 content(for: brief)
             } else {
-                MSEmptyState(systemImage: "questionmark.folder", title: "Brief not found")
+                ADEmptyState(systemImage: "questionmark.folder", title: "Brief not found")
             }
         }
         .navigationTitle(briefs.first?.title ?? "")
@@ -33,14 +33,14 @@ struct TranscriptView: View {
     @ViewBuilder
     private func content(for brief: Brief) -> some View {
         if brief.status == .failed {
-            MSEmptyState(
+            ADEmptyState(
                 systemImage: "exclamationmark.triangle",
                 title: "Transcription stopped",
                 message: "\(brief.failure?.message ?? String(localized: "Something went wrong."))",
-                action: importJob.isRunning ? nil : MSButtonAction("Try again", handler: onRetry)
+                action: importJob.isRunning ? nil : ADButtonAction("Try again", handler: onRetry)
             )
         } else if brief.orderedSegments.isEmpty {
-            MSEmptyState(
+            ADEmptyState(
                 systemImage: "text.alignleft",
                 title: "No transcript yet",
                 message: "The transcript appears here once it is ready."

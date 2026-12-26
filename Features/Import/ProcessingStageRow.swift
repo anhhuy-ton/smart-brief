@@ -3,11 +3,11 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct ProcessingStageRow<Detail: View>: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     let title: LocalizedStringKey
     let status: ProcessingStageStatus
     @ViewBuilder let detail: () -> Detail
@@ -15,7 +15,7 @@ struct ProcessingStageRow<Detail: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.small) {
             HStack {
-                MSText(title, weight: .medium)
+                ADText(title, weight: .medium)
                 Spacer()
                 statusLabel
             }
@@ -30,17 +30,17 @@ struct ProcessingStageRow<Detail: View>: View {
     private var statusLabel: some View {
         switch status {
         case .waiting:
-            MSText("Waiting", style: .subheadline, color: \.secondaryLabel)
+            ADText("Waiting", style: .subheadline, color: \.secondaryLabel)
         case .running:
             ProgressView()
         case .done:
             Label("Done", systemImage: "checkmark.circle.fill")
                 .labelStyle(.titleAndIcon)
                 .font(.subheadline)
-                .msForeground(\.success)
+                .adForeground(\.success)
         case .failed:
             Image(systemName: "xmark.circle.fill")
-                .msForeground(\.destructive)
+                .adForeground(\.destructive)
                 .accessibilityLabel("Failed")
         }
     }

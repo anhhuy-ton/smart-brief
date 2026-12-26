@@ -6,13 +6,13 @@
 //  choose its language. Starting the import is the coordinator's job.
 //
 
-import MoonStyle
+import AtlasDesign
 import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
 struct ImportSourceView: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     @State private var picked: PickedMedia?
     @State private var title = ""
     @State private var language = SpeechLanguage.deviceDefault
@@ -30,7 +30,7 @@ struct ImportSourceView: View {
             List {
                 if let errorMessage {
                     Section {
-                        MSBanner("\(errorMessage)", tone: .destructive, systemImage: "exclamationmark.triangle.fill") {
+                        ADBanner("\(errorMessage)", tone: .destructive, systemImage: "exclamationmark.triangle.fill") {
                             self.errorMessage = nil
                         }
                     }
@@ -70,7 +70,7 @@ struct ImportSourceView: View {
 
     private var sourceSection: some View {
         Section {
-            MSListRow(
+            ADListRow(
                 "Choose a file",
                 subtitle: "m4a, mp3, wav, mp4 or mov",
                 systemImage: "doc.fill",
@@ -78,7 +78,7 @@ struct ImportSourceView: View {
                 action: { isFileImporterPresented = true }
             )
             PhotosPicker(selection: $photosItem, matching: .videos, photoLibrary: .shared()) {
-                MSListRow(
+                ADListRow(
                     "Choose a video from Photos",
                     subtitle: isLoadingVideo ? "Loading video…" : nil,
                     systemImage: "photo.on.rectangle",
@@ -93,8 +93,8 @@ struct ImportSourceView: View {
 
     private func detailsSection(for picked: PickedMedia) -> some View {
         Section {
-            MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: picked.source.tileColor)
-            MSTextField("Title", text: $title, variant: .plain)
+            ADListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: picked.source.tileColor)
+            ADTextField("Title", text: $title, variant: .plain)
             Picker("Language", selection: $language) {
                 ForEach(SpeechLanguage.allCases) { language in
                     Text(language.title).tag(language)
@@ -111,7 +111,7 @@ struct ImportSourceView: View {
     /// Sits in the footer because the list clips its rows to the section's corner radius, which cuts the button's corners.
     private func startFooter(for picked: PickedMedia) -> some View {
         VStack(alignment: .leading, spacing: theme.spacing.small) {
-            MSButton("Start", systemImage: "waveform", isFullWidth: true) {
+            ADButton("Start", systemImage: "waveform", isFullWidth: true) {
                 start(picked)
             }
             .disabled(trimmedTitle.isEmpty)
@@ -175,5 +175,5 @@ struct ImportSourceView: View {
 
 #Preview {
     ImportSourceView(onStart: { _ in }, onCancel: {})
-        .msTheme(.smartBrief)
+        .adTheme(.smartBrief)
 }

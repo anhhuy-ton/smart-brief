@@ -3,12 +3,12 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 /// A recording the app left behind when it closed.
 struct UnfinishedRecordingRow: View {
-    @Environment(\.msTheme) private var theme
+    @Environment(\.adTheme) private var theme
     @State private var isConfirmingDiscard = false
     let recording: UnfinishedRecording
     let onSave: () -> Void
@@ -18,17 +18,17 @@ struct UnfinishedRecordingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.medium) {
             VStack(alignment: .leading, spacing: theme.spacing.extraSmall) {
-                MSText("Your recording is safe", style: .title3)
-                MSText(
+                ADText("Your recording is safe", style: .title3)
+                ADText(
                     "SmartBrief closed while recording on \(recording.session.startedAt.formatted(date: .abbreviated, time: .shortened)). \(RecordingTime.text(recording.duration)) is saved.",
                     style: .subheadline,
                     color: \.secondaryLabel
                 )
             }
-            MSButton("Transcribe", isFullWidth: true, action: onSave)
+            ADButton("Transcribe", isFullWidth: true, action: onSave)
             HStack {
-                MSButton("Keep recording", variant: .bordered, isFullWidth: true, action: onContinue)
-                MSButton("Discard", variant: .bordered, role: .destructive, isFullWidth: true) { isConfirmingDiscard = true }
+                ADButton("Keep recording", variant: .bordered, isFullWidth: true, action: onContinue)
+                ADButton("Discard", variant: .bordered, role: .destructive, isFullWidth: true) { isConfirmingDiscard = true }
             }
         }
         .padding(.vertical, theme.spacing.small)

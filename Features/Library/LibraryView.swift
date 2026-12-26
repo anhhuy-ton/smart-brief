@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftData
 import SwiftUI
 
@@ -21,11 +21,11 @@ struct LibraryView: View {
     var body: some View {
         Group {
             if briefs.isEmpty && recorder.unfinished.isEmpty {
-                MSEmptyState(
+                ADEmptyState(
                     systemImage: "waveform",
                     title: "No briefs yet",
                     message: "Record a lecture, or import one, to get a transcript.",
-                    action: MSButtonAction("Import", handler: onImport)
+                    action: ADButtonAction("Import", handler: onImport)
                 )
             } else {
                 List {

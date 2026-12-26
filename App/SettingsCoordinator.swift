@@ -6,7 +6,7 @@
 //
 
 import Combine
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 enum SettingsRoute: Hashable {
@@ -15,9 +15,9 @@ enum SettingsRoute: Hashable {
 }
 
 @MainActor
-final class SettingsCoordinator: MSCoordinator {
+final class SettingsCoordinator: ADCoordinator {
     @Published var path: [SettingsRoute] = []
-    @Published var presentation: MSPresentation<SettingsRoute>?
+    @Published var presentation: ADPresentation<SettingsRoute>?
 
     private let storage: StorageViewModel
 

@@ -3,7 +3,7 @@
 //  SmartBrief
 //
 
-import MoonStyle
+import AtlasDesign
 import SwiftUI
 
 struct StorageView: View {
@@ -14,7 +14,7 @@ struct StorageView: View {
         List {
             if let usage = model.usage {
                 Section {
-                    MSListRow("Used by SmartBrief", accessory: .value("\(usage.total.fileSize)"))
+                    ADListRow("Used by SmartBrief", accessory: .value("\(usage.total.fileSize)"))
                         .listRowSeparator(usage.total > 0 ? .hidden : .automatic, edges: .bottom)
                     if usage.total > 0 {
                         StorageBar(usage: usage)
@@ -22,7 +22,7 @@ struct StorageView: View {
                             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                     }
                     if let free = model.freeBytes {
-                        MSListRow("Free on this iPhone", accessory: .value("\(free.fileSize)"))
+                        ADListRow("Free on this iPhone", accessory: .value("\(free.fileSize)"))
                     }
                 }
                 sections(for: usage)
@@ -48,7 +48,7 @@ struct StorageView: View {
     @ViewBuilder
     private func sections(for usage: StorageUsage) -> some View {
         Section {
-            MSListRow(
+            ADListRow(
                 "Audio",
                 subtitle: "\(usage.audio.fileSize)",
                 systemImage: "waveform",
@@ -57,7 +57,7 @@ struct StorageView: View {
                 action: onShowAudio
             )
             if usage.unfinishedRecordings > 0 {
-                MSListRow(
+                ADListRow(
                     "Unfinished recordings",
                     subtitle: "\(usage.unfinishedRecordings.fileSize)",
                     systemImage: "mic.fill",
@@ -71,7 +71,7 @@ struct StorageView: View {
         }
 
         Section {
-            MSListRow(
+            ADListRow(
                 "Speech model",
                 subtitle: "\(usage.models.fileSize)",
                 systemImage: "text.bubble.fill",
@@ -88,7 +88,7 @@ struct StorageView: View {
         }
 
         Section {
-            MSListRow(
+            ADListRow(
                 "Temporary files",
                 subtitle: "\(usage.temporary.fileSize)",
                 systemImage: "clock.fill",
