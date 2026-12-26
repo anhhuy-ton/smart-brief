@@ -1,144 +1,154 @@
 # SmartBrief Roadmap
 
-SmartBrief turns lectures, meetings, and other audio or video into summaries, quizzes, and flashcards. v1 runs all AI on the device, behind protocols that let other engines plug in later.
+SmartBrief lets a student press one button, put the phone away, and get a one-minute summary when the lecture ends. All AI runs on the device, behind protocols that let other engines plug in later.
 
-Drafted 2026-12-03. Assumes about 10 hours a week, so one "week" below is about 10 hours of work.
+Drafted 2026-12-03, refocused 2026-12-26. Assumes about 10 hours a week, coding with AI, so one "week" below is about 10 hours of work.
 
 ## Product decisions
 
 | Topic | Decision |
 |---|---|
-| Goal | Free App Store release, built to learn Apple's on-device AI |
-| Content sources (v1) | Record in the app; import audio/video files (m4a, mp3, wav, mp4, mov) |
+| Main user | Students in lectures |
+| Goal | An impressive portfolio app; a demo-ready build by the end of January 2027, then a free App Store release |
+| What sets it apart | A beautiful, fast experience that feels native to iOS |
+| Core flow | Big record button in the app → phone away, hands off → one-minute summary is the first thing shown afterwards |
+| Moment to remember | Lively recording: waveform, live text while the screen is open, Live Activity and Dynamic Island |
+| Must not go wrong | Losing a recording; draining the battery or overheating |
+| Content sources | Record in the app; import audio/video files (import is built) |
 | Content sources (later) | YouTube/web links (captions only), Share extension |
-| AI | Behind two protocols, `SpeechTranscribing` and `LanguageModelProviding`, so engines can be swapped. v1 ships WhisperKit (speech-to-text) and Apple Foundation Models (text generation). |
+| AI | Behind two protocols, `SpeechTranscribing` and `LanguageModelProviding`, so engines can be swapped. Ships WhisperKit (speech-to-text) and Apple Foundation Models (text generation). |
 | AI (later) | Apple `SpeechAnalyzer` as a second speech engine; possibly cloud models for inference |
 | Devices | iPhone with Apple Intelligence only (iPhone 15 Pro and newer), iOS 26+, while Foundation Models is the only inference engine |
-| Learning features (v1) | Summary, quiz, flashcards with spaced repetition |
-| Languages | English and Vietnamese (Vietnamese to be confirmed in Phase 0) |
+| Learning features | None in the January build. Then quiz, lecture Q&A, and flashcards, in that order |
+| Languages | English and Vietnamese |
 | Architecture | MVVM-C with Combine |
 | Design system | [MoonStyle](https://github.com/anhhuy-ton/MoonUI) 2.0.0 via SPM (repo still named MoonUI; type prefix `MS`) |
 | Storage | SwiftData, on the device only (iCloud sync later) |
 
 ## Timeline at a glance
 
-| Phase | Focus | Weeks | Ends around |
-|---|---|---|---|
-| 0 | Foundations and spikes | 1–3 | late Dec 2026 |
-| 1 | Capture and transcribe | 4–7 | late Jan 2027 |
-| 2 | Summaries | 8–11 | late Feb 2027 |
-| 3 | Quizzes | 12–14 | mid Mar 2027 |
-| 4 | Flashcards and review | 15–18 | mid Apr 2027 |
-| 5 | Polish and App Store launch | 19–23 | late May 2027 |
-| 6+ | After launch | — | — |
+| Phase | Focus | When |
+|---|---|---|
+| 0 | Foundations, spikes, file import | Done, except the leftovers below |
+| 1 | January build: record → one-minute summary | 28 Dec 2026 – 31 Jan 2027 |
+| 2 | Quick quiz, Action button and Siri | 1 – 21 Feb 2027 |
+| 3 | App Store launch | 22 Feb – 28 Mar 2027 |
+| 4+ | Q&A, slide photos, flashcards, more | After launch |
 
-Leave about 20% slack: a phase that runs long pushes the launch, not the scope.
+Phase 1 has a fixed date: if it runs late, cut scope using the list at the end of the phase. Phases 2 and 3 are estimates: if they run late, move the launch.
 
 ---
 
-## Phase 0 — Foundations and spikes (weeks 1–3)
+## Phase 0 — Foundations (done)
 
-Goal: answer the risky questions before building on them.
+Built: the AI protocols with WhisperKit and Foundation Models adapters, transcript chunking, `SummarizationService` (tested, not yet connected to the app), SwiftData models, file and Photos import with Whisper model download, the library, processing and transcript screens, and the MoonStyle coordinator.
 
-### Spikes (throwaway code, write down the results)
-- **Vietnamese check.** Does `SystemLanguageModel.default.supportsLocale(_:)` say yes for Vietnamese? How accurate is Whisper on a 10-minute Vietnamese recording? Try both. **If either fails, Vietnamese moves to Phase 6 and v1 ships in English only.**
-- **Whisper model choice.** Compare `base`, `small` and the device's recommended model (usually `large-v3-v20240930_626MB`) for download size, first-load time, speed and Vietnamese accuracy.
-- **Long content.** Transcribe a 60-minute English lecture. Measure how long it takes, the transcript length in tokens, and battery use.
-- **Chunked summary.** The model's context window is about 4K tokens, so a long transcript needs a map-reduce pattern: split it into chunks of about 2,500 tokens on sentence boundaries, summarize each chunk, then summarize the chunk summaries. Measure total time and judge quality on 3 real transcripts.
-- **Typed output.** Generate a `@Generable` quiz from one chunk and check that it is valid and sensible.
+The English and Vietnamese spikes were reported as passing on 2026-12-06. Background and code: [Docs/Phase0-Guide.md](Docs/Phase0-Guide.md).
 
-### AI protocols
-- Define `SpeechTranscribing` and `LanguageModelProviding` and the provider-neutral types they use (see "AI providers" under Architecture).
-- Write the Apple adapters only far enough to run the spikes through the protocols, so the spikes also test the protocol shape.
-- Add fake providers that return fixed results, for tests and SwiftUI previews.
+Leftovers:
+- Write the spike results in `Docs/spikes.md`.
+- Add a GitHub Actions workflow that builds and tests.
 
-### Project setup
-- Swift 6 language mode, strict concurrency (to match MoonStyle).
-- Add MoonStyle as an SPM dependency from `2.0.0`. The repo is private, so add your GitHub account in Xcode → Settings → Accounts.
-- Apply `.msTheme(...)` at the root with a SmartBrief tint in the `AccentColor` asset.
-- Folder structure (see Architecture below), SwiftLint optional, and a GitHub Actions workflow that builds and tests.
-- **Coordinator in MoonStyle.** Done in 2.0.0 (2026-12-13): `MSCoordinator`, `MSCoordinatorView`, `MSPresentation`, `MSChildCoordinator(s)`, with tests and a Gallery screen. The same release renamed MoonUI to MoonStyle and the `Moon` prefix to `MS`. SmartBrief uses it through `AppCoordinator`.
+## Phase 1 — January build (28 Dec – 31 Jan)
 
-Step-by-step guide with code: [Docs/Phase0-Guide.md](Docs/Phase0-Guide.md).
+Goal: press one button, put the phone away, and read a one-minute summary after class.
 
-**Done when:** the spike results are written in `Docs/spikes.md`, the language scope is decided, and the app launches into an empty MoonStyle-themed library screen through the app coordinator.
+### Week 1 (28 Dec – 3 Jan) — A recording that cannot be lost
 
-## Phase 1 — Capture and transcribe (weeks 4–7)
+Built on 2026-12-26 and tried in the simulator with the Mac's microphone:
+- `RecordingController`, `MicrophoneCapture` (`AVAudioEngine`, microphone permission, audio background mode) and a plain record screen.
+- Audio is saved in 5-second files, joined into one m4a after stopping. The files are deleted only once the Brief is saved.
+- A recording becomes a Brief when it is saved. Until then it lives in `Application Support/Recordings`, so recovery does not depend on the database. The Library shows recordings the app left behind: transcribe, keep recording, or discard.
+- Pauses for calls and other apps, and resumes when iOS allows it.
+- Checks free space before starting, warns below about two hours, and stops while there is still room to save.
+- Imports cut off when the app closed are marked as failed on launch, so they can be tried again.
 
-Goal: get content into the app and turn it into text.
+Still to test on a real iPhone (planned for later; development happens on the Mac for now):
+- **90 minutes locked.** The recording is saved whole. Write the battery used in `Docs/spikes.md`.
+- **Interruptions.** Answer a call, use Siri, plug in a headset. The recording resumes, or the screen says it is paused. A paused recording is only visible in the app until the Live Activity in week 2.
+- **Locked phone processing.** Can transcription and the summary run while the phone is locked? iOS limits AI and GPU work in the background. Try `BGContinuedProcessingTask`. Until this is known, assume processing needs the app open. This decides part of week 3.
+- **Pocket audio.** Record the same real lecture from a pocket and from the desk, and compare the transcripts.
 
-- **Availability gate:** check `SystemLanguageModel.default.availability`. If Apple Intelligence is off or unsupported, show a MoonStyle empty state that explains why, with a link to Settings.
-- **`WhisperKitTranscriber`:** the first `SpeechTranscribing` implementation (written in Phase 0). Features only see the protocol.
-- **Record:** `AVAudioEngine` → `SpeechTranscribing` (WhisperKit's `AudioStreamTranscriber` underneath) for a live transcript while recording; save the audio file too. Handle microphone permission, interruptions (calls), and background recording (audio background mode).
-- **Import:** pick files with `fileImporter` or `PhotosPicker`, pull the audio track out of video with `AVAssetReader`, then transcribe offline with a progress bar.
-- **Whisper model download:** a first-run screen that downloads the chosen Whisper model on Wi-Fi with progress, plus a Settings option to delete or change it.
-- **Data model (SwiftData):** `Brief` (title, created date, source type, duration, locale, audio file path), `TranscriptSegment` (text, start and end time).
-- **Library screen:** inset grouped `List` with `MSListRow`, search by title, swipe to delete.
-- **Transcript screen:** segments with timestamps; tap one to play the audio from there.
+**Done when:** a 90-minute recording with the phone locked is saved whole, and force-quitting the app halfway keeps everything up to the last few seconds.
 
-**Done when:** you can record a 30-minute talk or import a 60-minute video and get a saved transcript you can scroll and play back.
+### Week 2 (4 – 10 Jan) — Lively recording
 
-## Phase 2 — Summaries (weeks 8–11)
+- Record screen: big button, waveform that follows the voice, elapsed time, haptics on start and stop.
+- The record button is the main action on the library screen; import becomes the second one.
+- Live Activity and Dynamic Island (new widget extension target): elapsed time, recording state and a stop button.
+- Live text only while the record screen is open. It stops when the screen locks, to save battery, and the final transcript is always made from the saved audio.
 
-Goal: the core value. A clear, structured summary of any length of content.
+**Done when:** you can start, lock the phone, follow the recording on the Lock Screen, and stop it from there.
 
-- **`FoundationModelsProvider`:** the first `LanguageModelProviding` implementation, built on `LanguageModelSession`.
-- `SummarizationService` depends only on `LanguageModelProviding`, and uses the map-reduce pipeline from the Phase 0 spike. Chunk size comes from the provider's `contextWindowTokens`, not a hard-coded number.
-- A plain `Codable` summary type in `Models/`, for example: `title`, `oneLineSummary`, `keyPoints: [String]`, `sections: [Section(heading, bullets, startTime)]`, `keyTerms: [Term(word, definition)]`. The Apple adapter has a matching `@Generable` type and maps it to this one.
-- Stream partial results through the protocol so the summary fills in as it is written. The Apple adapter uses `streamResponse` and its `PartiallyGenerated` types underneath.
-- Summary length options: short, standard, or detailed.
-- Handle errors: `exceededContextWindowSize` (split into smaller chunks and retry), guardrail violations, model not ready, and app sent to the background.
-- Cache the summary in SwiftData and only regenerate it when the user asks.
-- Summary screen: MoonStyle cards for the one-line summary, key points, and sections; tap a section to jump to its time in the audio.
-- Export or share the summary as text or Markdown.
-- Write a small set of test transcripts and check summaries by hand after each prompt change.
+### Week 3 (11 – 17 Jan) — From recording to summary
 
-**Done when:** a 60-minute lecture gives a useful summary in under about 2 minutes on an iPhone 15 Pro.
+- After stopping: join audio → transcribe → summarize, reusing the import pipeline. Files from import go through the same summary step.
+- Save the summary in SwiftData; regenerate only when the user asks.
+- Link each key point to its start time. `BriefSummary.keyPoints` holds plain text today, so carry the chunk's time range through `SummarizationService`; do not let the model invent times.
+- Limit the summary to one sentence and 3–5 key points.
+- Check Apple Intelligence availability. If it is off, explain why and link to Settings; recording and transcripts still work.
+- Handle near-silent audio. Whisper makes up lines such as "Thank you." when nobody speaks (seen on 2026-12-26), and they would end up in the summary.
+- Handle errors: context window exceeded (smaller chunks, then retry), guardrail refusals, model not ready, app sent to the background. A failed summary never loses the audio or transcript.
 
-## Phase 3 — Quizzes (weeks 12–14)
+**Done when:** a real lecture goes from the stop button to a saved summary, and a failed step can be retried on its own.
 
-- A `Codable` `Quiz` (with a `@Generable` twin in the Apple adapter) with questions: multiple choice (4 options, one correct, an explanation) and true/false. Use `@Guide` to limit counts and lengths.
-- Generate questions from the summary's sections plus source chunks, so they cover the whole piece of content.
-- Quiz flow: one question per screen, a progress bar, instant feedback with the explanation, and a results screen.
-- Save each attempt and its score; show past scores on the Brief.
-- Settings: number of questions and difficulty.
+### Week 4 (18 – 24 Jan) — One-minute summary screen
 
-**Done when:** a quiz on any Brief has no repeated questions and no wrong answer keys in 10 test runs.
+- Summary is the first screen of a finished Brief: the one-sentence summary, then key point cards that appear one by one. The transcript is one tap away.
+- `Player` service: tap a key point or a transcript line to play the audio from there.
+- Share the summary as text or Markdown.
+- Read the summaries of at least 3 real lectures (English and Vietnamese) and tune the prompts.
 
-## Phase 4 — Flashcards and review (weeks 15–18)
+**Done when:** a summary can be read in about a minute and every key point plays the matching part of the lecture.
 
-- Generate cards from the summary's key terms and points (`Flashcard { front, back }`, generated through `LanguageModelProviding`); the user can edit, add, or delete them.
-- Spaced repetition with the SM-2 algorithm (or FSRS if you want a stretch goal): `ReviewState` holds ease, interval, and due date.
-- A daily review queue across all Briefs, with "Again / Hard / Good / Easy" buttons.
-- Local notification for the daily review reminder.
-- Simple stats: cards due, review streak.
+### Week 5 (25 – 31 Jan) — Demo polish
 
-**Done when:** you can study every day for a week and each card comes back on the schedule SM-2 says.
+- Include a sample lecture with its transcript and summary, so the app shows its value on first launch without a wait.
+- Rehearse the demo in airplane mode, with the Whisper model downloaded beforehand.
+- Polish motion, dark mode, Dynamic Type and VoiceOver on the record and summary screens.
+- Record a 30-second demo video and write a README for the portfolio.
+- Put the build on TestFlight if there is time.
 
-## Phase 5 — Polish and App Store launch (weeks 19–23)
+**Done when:** you can show the whole flow in 30 seconds, in airplane mode, without explaining anything.
+
+**If time runs short, cut in this order:** TestFlight, Markdown sharing, live text, key points appearing one by one. Never cut recording recovery or tap-to-play.
+
+## Phase 2 — Quick quiz and faster start (1 – 21 Feb)
+
+- **Quick quiz:** 3–5 questions per lecture with instant feedback. A wrong answer plays the part of the lecture that explains it. Builds on the existing `Quiz` models.
+- Save each attempt and its score.
+- **Start faster:** one App Intent that starts recording from the Action button, Siri and Shortcuts.
+
+**Done when:** 10 test quizzes have no repeated questions and no wrong answer keys, and recording starts from the Action button.
+
+## Phase 3 — App Store launch (22 Feb – 28 Mar)
 
 - Onboarding (3 screens): what the app does, that everything stays on the device, and microphone permission.
-- Vietnamese UI with String Catalogs (if Vietnamese is in scope after Phase 0).
+- A reminder to follow the school's rules and get permission before recording a lecture.
+- Settings: delete or change the Whisper model.
+- Vietnamese UI with String Catalogs.
 - Accessibility: Dynamic Type, VoiceOver labels, and contrast checks on every screen.
-- Performance: test a 2-hour file, low battery, and low storage.
+- Performance: test a 2-hour recording, low battery, and low storage.
 - Privacy: `PrivacyInfo.xcprivacy`, App Store privacy label set to "Data Not Collected", and a simple privacy policy page.
-- App icon, screenshots, App Store text in English (and Vietnamese).
+- Screenshots and App Store text in English and Vietnamese.
 - Note in App Review notes that the app needs Apple Intelligence; set the right device requirements.
-- TestFlight with 5–10 friends for 2 weeks, fix what they find, then submit.
+- TestFlight with 5–10 students for 2 weeks, fix what they find, then submit.
 
 **Done when:** SmartBrief 1.0 is live on the App Store.
 
-## Phase 6+ — After launch (ideas, not commitments)
+## Phase 4+ — After launch (in priority order, not commitments)
 
-- **`AppleSpeechTranscriber`:** a second `SpeechTranscribing` implementation on Apple's `SpeechAnalyzer`. No model download for supported languages, so it could be a lighter option in Settings.
-- **Cloud inference:** a `LanguageModelProviding` implementation for a cloud model, using JSON Schema output. Needs an API-key strategy (your own backend proxy, not a key in the app), a privacy policy update, a new App Store privacy label, and asking the user before any content leaves the device. With a cloud or other non-Apple model, devices without Apple Intelligence could also be supported.
+1. **Lecture Q&A:** ask a question and get an answer from the transcript, with timestamps that play the source.
+2. **Slide photos:** take a photo during a lecture, pinned to its time; text in the photo feeds the summary.
+3. **Flashcards and review:** cards from the lecture's key terms, editable, scheduled with SM-2 (or FSRS), with a daily queue, a reminder, and a widget for cards due.
+
+Unranked ideas:
+- **`AppleSpeechTranscriber`:** a second `SpeechTranscribing` implementation on Apple's `SpeechAnalyzer`. No Whisper download for supported languages.
+- **Cloud inference:** a `LanguageModelProviding` implementation for a cloud model, using JSON Schema output. Needs an API-key strategy (your own backend proxy, not a key in the app), a privacy policy update, a new App Store privacy label, and asking the user before any content leaves the device. It could also support devices without Apple Intelligence.
 - YouTube/web links using existing captions only (no media download).
 - Share extension (from Voice Memos, Files, Safari).
 - iCloud sync with SwiftData + CloudKit.
-- Chat with a Brief: ask questions answered from its transcript chunks.
-- App Intents and Shortcuts ("Summarize my last recording"), a Live Activity while recording, widgets for cards due.
 - iPad layout.
-- Vietnamese, if it was cut from v1.
 
 ---
 
@@ -149,7 +159,8 @@ Goal: the core value. A clear, structured summary of any length of content.
 ```
 SmartBrief/
 ├── App/                 SmartBriefApp, AppCoordinator, dependency container
-├── Coordinators/        LibraryCoordinator, CaptureCoordinator, StudyCoordinator
+├── Coordinators/        LibraryCoordinator, CaptureCoordinator, StudyCoordinator (later)
+├── LiveActivity/        widget extension target (Phase 1, week 2)
 ├── Features/
 │   ├── Library/         View + ViewModel
 │   ├── Capture/         Record, Import
@@ -169,7 +180,8 @@ SmartBrief/
 ├── Services/
 │   ├── Generation/      SummarizationService, QuizService, FlashcardService (use LanguageModelProviding)
 │   ├── Chunking/        TranscriptChunker (sized from the provider's context window)
-│   ├── Audio/           Recorder, Player, AudioExtractor
+│   ├── Audio/           Player, AudioExtractor
+│   ├── Recording/       RecordingController, RecordingStore, SegmentedAudioWriter, MicrophoneCapture
 │   └── Review/          SpacedRepetitionScheduler
 ├── Models/              SwiftData models, Codable Summary/Quiz/Flashcard
 └── Resources/
@@ -197,11 +209,11 @@ nonisolated protocol LanguageModelProviding: Sendable {
 }
 ```
 
-Phase 1 adds `transcribeLive(...)` for the microphone. Full code is in [Docs/Phase0-Guide.md](Docs/Phase0-Guide.md).
+Phase 1 adds `transcribeLive(...)`, fed by the recorder's audio. Full code is in [Docs/Phase0-Guide.md](Docs/Phase0-Guide.md).
 
 - **Neutral types:** `TranscriptSegment` (text, start, end, confidence), `TranscriptUpdate` (volatile or final text), `ProviderAvailability` (`available`, `needsDownload`, `unsupportedDevice`, `unsupportedLocale`, `disabledByUser`), and `ModelCapabilities` (`contextWindowTokens`, `isOnDevice`).
 - **Shared error type:** each adapter maps its own errors (Foundation Models guardrail and context-window errors, WhisperKit model errors, HTTP errors) to one `AIError` enum, so features handle errors once.
-- **Structured output:** `@Generable` only exists in Foundation Models, so app models stay plain `Codable` (`StructuredOutput`). The Apple adapter keeps a `@Generable` twin with the same property names, generates with its schema, and decodes the JSON into the app model. A cloud adapter would add its own JSON Schema protocol the same way. Text streams; typed results come back whole. Partial typed streaming can come in Phase 2 if needed.
+- **Structured output:** `@Generable` only exists in Foundation Models, so app models stay plain `Codable` (`StructuredOutput`). The Apple adapter keeps a `@Generable` twin with the same property names, generates with its schema, and decodes the JSON into the app model. A cloud adapter would add its own JSON Schema protocol the same way. Text streams; typed results come back whole. The January build animates the finished summary in; partial typed streaming can come later if needed.
 - **Prompts** live in one place (`Prompts/`), written in plain text, so they can be tuned per provider.
 - **Keep the protocols small.** Check every method against "could another engine (Apple, a cloud API) do this?" before adding it.
 
@@ -232,13 +244,13 @@ You chose Combine, and Apple's new APIs are async. Keep the boundary clear:
 
 Missing in MoonStyle, to add there generically (per its growth policy), each with tests and a Gallery screen:
 
-- A record button with a level meter (Phase 1)
-- A flip card (Phase 4)
-- A skeleton/placeholder for streaming text, if `.msPlaceholder` is not enough (Phase 2)
+- A record button and a waveform (Phase 1, week 2)
+- A skeleton/placeholder while the summary is generated, if `.msPlaceholder` is not enough (Phase 1, week 4)
+- A flip card (with flashcards, after launch)
 
 ### Testing
 
-- Unit tests for view models with fake services, the chunking logic, and the SM-2 scheduler.
+- Unit tests for view models with fake services, the chunking logic, recording recovery, and later the SM-2 scheduler.
 - Fake `SpeechTranscribing` and `LanguageModelProviding` implementations for tests and previews.
 - A shared contract test suite that every provider adapter must pass (same inputs, checks on output shape and error mapping), run by hand against the real engines.
 - Snapshot or preview checks for MoonStyle-based screens.
@@ -248,12 +260,17 @@ Missing in MoonStyle, to add there generically (per its growth policy), each wit
 
 | Risk | Impact | Plan |
 |---|---|---|
-| Vietnamese not supported well by speech or the model | Half the language scope | Check in Phase 0; ship English first if needed |
+| A recording is lost (crash, call, full storage) | The user never trusts the app again | Save in short finished files, recover on launch, warn about low storage |
+| Battery drain or heat in a 90-minute lecture | Users stop recording | Only record while the phone is locked; transcribe afterwards; measure in week 1 |
+| iOS stops AI work while the phone is locked | No summary waiting after class | Test in week 1; fall back to processing when the app opens, with clear progress |
+| Quiet or noisy audio from a pocket or back row | Poor transcript and summary | Compare pocket and desk in week 1; suggest where to put the phone |
+| January date is tight at 10h/week | No demo to show | Follow the cut list in Phase 1; week 5 is polish and can absorb delays |
+| Vietnamese summaries weaker than English | Half the language scope | Judge real lectures in week 4; ship English first if needed |
 | Protocols shaped too closely to one engine | Painful second adapter later | Neutral types, `Codable` models, a contract test suite |
 | Whisper models are large (up to ~626 MB) and the first load is slow | Bad first impression, storage complaints | Download on Wi-Fi with clear progress; pick the smallest model that is accurate enough |
-| 4K-token context window | Long content gets cut or summarized badly | Map-reduce chunking, tested in Phase 0 |
-| Slow generation on long content | Users give up | Stream results, keep work going in the background, cache results |
+| 4K-token context window | Long content gets cut or summarized badly | Map-reduce chunking, already in `SummarizationService` |
+| Slow generation on long content | Users give up | Show progress, keep work going in the background where iOS allows, save results |
 | Apple Intelligence-only devices | Smaller audience, review questions | Clear availability screen; explain in App Review notes |
 | Model gives wrong quiz answers | Users learn wrong things | Base questions on source text, show explanations, let users report a bad question |
 | MoonStyle changes break SmartBrief | Rework | Pin to semver tags; bump on purpose |
-| 10h/week pace | Momentum loss | Small "done when" goals per phase; cut scope before moving the launch date |
+| 10h/week pace | Momentum loss | Small "done when" goals per week |
