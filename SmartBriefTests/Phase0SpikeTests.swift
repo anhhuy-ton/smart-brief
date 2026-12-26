@@ -15,6 +15,11 @@ import Testing
 
 private final class SpikeBundleToken {}
 
+/// The lectures are not in the repository; add your own to SmartBriefTests to run these.
+private let hasLectures = ["lecture-en-60min", "lecture-vi-10min"].allSatisfy {
+    Bundle(for: SpikeBundleToken.self).url(forResource: $0, withExtension: "m4a") != nil
+}
+
 #if targetEnvironment(simulator)
 private let runsOnDevice = false
 #else
@@ -41,16 +46,11 @@ struct Phase0SpikeTests {
         print("[spike] context window: \(provider.capabilities.contextWindowTokens) tokens, chunk budget: \(ChunkBudget.tokens(for: provider.capabilities)) tokens")
     }
 
-    @Test func testAudioIsBundled() throws {
-        for name in ["lecture-en-60min", "lecture-vi-10min"] {
-            _ = try #require(Bundle(for: SpikeBundleToken.self).url(forResource: name, withExtension: "m4a"))
-        }
-    }
-
     // MARK: - Heavy: real iPhone only
 
     @Test(
         .enabled(if: runsOnDevice, "Downloads Whisper models; run on an iPhone"),
+        .enabled(if: hasLectures, "Needs the lecture files"),
         arguments: ["base", "small", WhisperKitTranscriber.recommendedModelName]
     )
     func whisperModelComparison(modelName: String) async throws {
@@ -60,6 +60,7 @@ struct Phase0SpikeTests {
 
     @Test(
         .enabled(if: runsOnDevice, "Transcribes up to 60 minutes; run on an iPhone"),
+        .enabled(if: hasLectures, "Needs the lecture files"),
         .enabled(if: SystemLanguageModel.default.isAvailable, "Needs Apple Intelligence"),
         arguments: ["lecture-en-60min", "lecture-vi-10min"]
     )

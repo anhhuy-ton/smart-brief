@@ -41,7 +41,7 @@ struct AudioExtractorTests {
         #expect(result.fileName.hasSuffix(".m4a"))
         #expect(savedFiles() == [result.fileName])
         #expect(FileManager.default.fileExists(atPath: clip.path()), "The source must not be moved")
-        #expect((9...12).contains(result.duration), "clip-en-1min.m4a is about 10.5 s long")
+        #expect((9...12).contains(result.duration), "clip-en-1min.m4a is about 11 s long")
     }
 
     @Test func eachImportGetsItsOwnFileName() async throws {

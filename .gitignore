@@ -3,3 +3,6 @@ xcuserdata/
 DerivedData/
 build/
 *.xcuserstate
+
+# Real lectures for the Phase 0 spikes. Kept on the Mac only: not ours to share.
+SmartBriefTests/lecture-*.m4a
