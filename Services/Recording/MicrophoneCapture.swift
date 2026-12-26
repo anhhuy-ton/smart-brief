@@ -31,6 +31,8 @@ final class MicrophoneCapture: AudioCapturing {
             try session.setCategory(.record, mode: .default)
             // An incoming call only interrupts the lecture if the user answers it.
             try? session.setPrefersNoInterruptionsFromSystemAlerts(true)
+            // iOS mutes haptics while recording unless asked not to.
+            try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
             try startEngine()
         } catch {
             stop()

@@ -19,13 +19,14 @@ struct ImportTestEnvironment {
     let extractor: AudioExtractor
     let recordings: RecordingStore
     let capture = FakeAudioCapture()
+    let workDirectory: URL
 
     init() throws {
         container = try ModelContainer(
             for: Brief.self, BriefSegment.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
-        let workDirectory = FileManager.default.temporaryDirectory.appending(path: "ImportTests-\(UUID().uuidString)")
+        workDirectory = FileManager.default.temporaryDirectory.appending(path: "ImportTests-\(UUID().uuidString)")
         extractor = AudioExtractor(audioDirectory: workDirectory.appending(path: "Audio"))
         recordings = RecordingStore(directory: workDirectory.appending(path: "Recordings"))
     }
@@ -39,7 +40,9 @@ struct ImportTestEnvironment {
             transcriber: transcriber,
             recordings: recordings,
             capture: capture,
-            space: RecordingSpace { nil }
+            space: RecordingSpace { nil },
+            modelsDirectory: workDirectory.appending(path: "Models"),
+            cachesDirectory: workDirectory.appending(path: "Caches")
         )
     }
 

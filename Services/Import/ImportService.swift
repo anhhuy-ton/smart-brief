@@ -73,6 +73,24 @@ final class ImportService {
         try context.save()
     }
 
+    /// Deletes only the audio file; the Brief and its transcript stay.
+    /// Refused before the transcript is ready, because the audio is then the only copy.
+    func deleteAudio(of brief: Brief) throws {
+        guard brief.status == .ready else { throw ImportServiceError.transcriptNotReady }
+        guard let audioURL = brief.audioURL(in: extractor.audioDirectory) else { return }
+        let fileName = brief.audioFileName
+        brief.audioFileName = nil
+        do {
+            try context.save()
+        } catch {
+            brief.audioFileName = fileName
+            throw error
+        }
+        if FileManager.default.fileExists(atPath: audioURL.path) {
+            try FileManager.default.removeItem(at: audioURL)
+        }
+    }
+
     private func transcribe(_ brief: Brief, onProgress: (Double) -> Void) async throws {
         brief.status = .transcribing
         try context.save()
@@ -111,4 +129,5 @@ final class ImportService {
 
 enum ImportServiceError: Error {
     case audioMissing
+    case transcriptNotReady
 }

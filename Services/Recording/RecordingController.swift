@@ -20,6 +20,11 @@ final class RecordingController: ObservableObject {
     /// Recordings left behind when the app closed.
     @Published private(set) var unfinished: [UnfinishedRecording] = []
 
+    /// How loud the microphone is, for the waveform.
+    let loudness = SoundLevel()
+    /// Hands audio to live text while it is shown. The saved recording never depends on it.
+    let liveAudio = LiveAudio()
+
     private let store: RecordingStore
     private let capture: any AudioCapturing
     private let space: RecordingSpace
@@ -52,6 +57,7 @@ final class RecordingController: ObservableObject {
         let session = recording?.session ?? RecordingSession(locale: locale)
         earlierDuration = recording?.duration ?? 0
         elapsed = earlierDuration
+        loudness.clear()
 
         guard await capture.requestPermission() else {
             state = .failed(.microphoneDenied)
@@ -72,7 +78,11 @@ final class RecordingController: ObservableObject {
                 }
             )
             try capture.start(
-                onBuffer: { writer.append($0) },
+                onBuffer: { [loudness, liveAudio] buffer in
+                    writer.append(buffer)
+                    loudness.append(buffer)
+                    liveAudio.append(buffer)
+                },
                 onEvent: { [weak self] event in self?.handle(event) }
             )
             self.writer = writer
@@ -162,6 +172,7 @@ final class RecordingController: ObservableObject {
         case .interrupted where state == .recording:
             refresh()
             guard state == .recording else { return }
+            loudness.clear()
             state = .interrupted
         case .resumed where state == .interrupted:
             state = .recording

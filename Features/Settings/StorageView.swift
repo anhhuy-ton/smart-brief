@@ -1,0 +1,105 @@
+//
+//  StorageView.swift
+//  SmartBrief
+//
+
+import MoonStyle
+import SwiftUI
+
+struct StorageView: View {
+    @ObservedObject var model: StorageViewModel
+    let onShowAudio: () -> Void
+
+    var body: some View {
+        List {
+            if let usage = model.usage {
+                Section {
+                    MSListRow("Used by SmartBrief", accessory: .value("\(usage.total.fileSize)"))
+                    if let free = model.freeBytes {
+                        MSListRow("Free on this iPhone", accessory: .value("\(free.fileSize)"))
+                    }
+                }
+                sections(for: usage)
+            } else {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                    Spacer()
+                }
+                .listRowBackground(Color.clear)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Storage")
+        .disabled(model.isDeleting)
+        .overlay { if model.isDeleting { ProgressView() } }
+        .task { await model.measure() }
+        .alert("Not everything was deleted", isPresented: $model.didFail) {} message: {
+            Text("Try again in a moment.")
+        }
+    }
+
+    @ViewBuilder
+    private func sections(for usage: StorageUsage) -> some View {
+        Section {
+            MSListRow(
+                "Audio",
+                subtitle: "\(usage.audio.fileSize)",
+                systemImage: "waveform",
+                tileColor: .gray,
+                accessory: .disclosure,
+                action: onShowAudio
+            )
+            if usage.unfinishedRecordings > 0 {
+                MSListRow(
+                    "Unfinished recordings",
+                    subtitle: "\(usage.unfinishedRecordings.fileSize)",
+                    systemImage: "mic.fill",
+                    tileColor: .gray
+                )
+            }
+        } footer: {
+            if usage.unfinishedRecordings > 0 {
+                Text("Transcribe or discard unfinished recordings in the Library.")
+            }
+        }
+
+        Section {
+            MSListRow(
+                "Speech model",
+                subtitle: "\(usage.models.fileSize)",
+                systemImage: "text.bubble.fill",
+                tileColor: .gray
+            )
+            DeleteButton(
+                title: "Delete speech model",
+                question: "Delete the speech model?",
+                consequence: "Frees \(usage.models.fileSize). SmartBrief downloads it again before the next transcript.",
+                isDisabled: usage.models == 0 || model.isModelInUse
+            ) { Task { await model.deleteModels() } }
+        } footer: {
+            footer("Turns speech into text on this iPhone.")
+        }
+
+        Section {
+            MSListRow(
+                "Temporary files",
+                subtitle: "\(usage.temporary.fileSize)",
+                systemImage: "clock.fill",
+                tileColor: .gray
+            )
+            DeleteButton(
+                title: "Clear temporary files",
+                question: "Clear temporary files?",
+                consequence: "Frees \(usage.temporary.fileSize). Nothing of yours is deleted. The next transcript takes longer to start.",
+                isDisabled: usage.temporary == 0 || model.isModelInUse
+            ) { Task { await model.clearTemporaryFiles() } }
+        } footer: {
+            footer("Files the speech model makes to start faster. Old ones can pile up.")
+        }
+    }
+
+    private func footer(_ text: LocalizedStringKey) -> some View {
+        model.isModelInUse ? Text("In use right now. Wait for the recording or transcript to finish.") : Text(text)
+    }
+}

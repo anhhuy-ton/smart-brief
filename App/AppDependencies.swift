@@ -15,6 +15,8 @@ final class AppDependencies {
     let transcriber: any SpeechTranscribing
     let importService: ImportService
     let recorder: RecordingController
+    let storage: StorageService
+    let space: RecordingSpace
 
     init(
         container: ModelContainer,
@@ -22,10 +24,19 @@ final class AppDependencies {
         transcriber: any SpeechTranscribing,
         recordings: RecordingStore,
         capture: any AudioCapturing,
-        space: RecordingSpace
+        space: RecordingSpace,
+        modelsDirectory: URL,
+        cachesDirectory: URL
     ) {
         self.container = container
         self.transcriber = transcriber
+        self.space = space
+        storage = StorageService(
+            audioDirectory: extractor.audioDirectory,
+            recordingsDirectory: recordings.directory,
+            modelsDirectory: modelsDirectory,
+            cachesDirectory: cachesDirectory
+        )
         importService = ImportService(extractor: extractor, transcriber: transcriber, context: container.mainContext)
         recorder = RecordingController(
             store: recordings,
@@ -43,7 +54,9 @@ final class AppDependencies {
             transcriber: WhisperKitTranscriber(modelName: WhisperKitTranscriber.recommendedModelName),
             recordings: RecordingStore(directory: RecordingStore.defaultDirectory),
             capture: MicrophoneCapture(),
-            space: .device
+            space: .device,
+            modelsDirectory: WhisperKitTranscriber.defaultModelsDirectory,
+            cachesDirectory: .cachesDirectory
         )
         try dependencies.importService.failInterruptedImports()
         return dependencies

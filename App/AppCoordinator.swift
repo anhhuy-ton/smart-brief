@@ -19,12 +19,19 @@ final class AppCoordinator: MSCoordinator {
 
     let importJob: ImportJob
     let recorder: RecordingController
+    let liveTranscript: LiveTranscript
+    private let recordingActivity: RecordingActivity
+    /// iOS may not run speech recognition while the phone is locked, so a recording stopped there waits for the app to open.
+    private var briefToTranscribe: UUID?
+    private var isInBackground = false
     private let dependencies: AppDependencies
     private var cancellables = Set<AnyCancellable>()
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
         recorder = dependencies.recorder
+        liveTranscript = LiveTranscript(audio: dependencies.recorder.liveAudio, transcriber: dependencies.transcriber)
+        recordingActivity = RecordingActivity(recorder: dependencies.recorder)
         importJob = ImportJob(service: dependencies.importService, transcriber: dependencies.transcriber)
         importJob.$state
             .sink { [weak self] state in
@@ -32,6 +39,22 @@ final class AppCoordinator: MSCoordinator {
                 self?.replaceProcessing(with: .transcript(briefID))
             }
             .store(in: &cancellables)
+        StopRecordingIntent.stop = { [weak self] in await self?.stopRecording().value }
+    }
+
+    func didEnterBackground() {
+        isInBackground = true
+        // Decided for v1: leaving the app cancels the import; the user can run it again.
+        importJob.cancel()
+    }
+
+    @discardableResult
+    func didBecomeActive() -> Task<Void, Never>? {
+        isInBackground = false
+        recordingActivity.clearFinished()
+        guard let id = briefToTranscribe, recorder.state == .idle else { return nil }
+        briefToTranscribe = nil
+        return Task { if let brief = brief(withID: id) { await transcribe(brief) } }
     }
 
     func rootView() -> some View {
@@ -56,6 +79,7 @@ final class AppCoordinator: MSCoordinator {
                 importJob: importJob,
                 onRetry: { [weak self] in self?.retry(id) }
             )
+            .toolbarVisibility(.hidden, for: .tabBar)
         case .importMedia:
             ImportSourceView(
                 onStart: { [weak self] request in self?.startImport(request) },
@@ -68,9 +92,11 @@ final class AppCoordinator: MSCoordinator {
                 onRetry: { [weak self] briefID in self?.retry(briefID) },
                 onClose: { [weak self] in self?.closeImport() }
             )
+            .toolbarVisibility(.hidden, for: .tabBar)
         case .recording:
             RecordingView(
                 recorder: recorder,
+                liveTranscript: liveTranscript,
                 onStop: { [weak self] in self?.stopRecording() },
                 onClose: { [weak self] in self?.closeRecording() }
             )
@@ -129,6 +155,10 @@ final class AppCoordinator: MSCoordinator {
     }
 
     private func transcribe(_ brief: Brief) async {
+        guard !isInBackground else {
+            briefToTranscribe = brief.id
+            return
+        }
         guard brief.status != .ready else { return showBrief(brief.id) }
         await importJob.cancelAndWait()
         retry(brief.id)

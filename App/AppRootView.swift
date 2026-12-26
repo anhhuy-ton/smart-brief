@@ -8,19 +8,25 @@ import SwiftUI
 
 struct AppRootView: View {
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var coordinator: AppCoordinator
-
-    init(dependencies: AppDependencies) {
-        _coordinator = StateObject(wrappedValue: AppCoordinator(dependencies: dependencies))
-    }
+    // Owned by the app: views may be rebuilt, navigation and running work must not be.
+    let coordinator: AppCoordinator
+    let settings: SettingsCoordinator
 
     var body: some View {
-        MSCoordinatorView(coordinator)
-            .onChange(of: scenePhase) { _, phase in
-                // Decided for v1: leaving the app cancels the import; the user can run it again.
-                if phase == .background {
-                    coordinator.importJob.cancel()
-                }
+        TabView {
+            Tab("Library", systemImage: "waveform") {
+                MSCoordinatorView(coordinator)
             }
+            Tab("Settings", systemImage: "gearshape") {
+                MSCoordinatorView(settings)
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: coordinator.didEnterBackground()
+            case .active: coordinator.didBecomeActive()
+            default: break
+            }
+        }
     }
 }

@@ -13,6 +13,8 @@ import SwiftUI
 struct SmartBriefApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let dependencies: AppDependencies
+    private let coordinator: AppCoordinator
+    private let settings: SettingsCoordinator
 
     init() {
         do {
@@ -20,11 +22,13 @@ struct SmartBriefApp: App {
         } catch {
             fatalError("Could not open the SmartBrief database: \(error)")
         }
+        coordinator = AppCoordinator(dependencies: dependencies)
+        settings = SettingsCoordinator(dependencies: dependencies, importJob: coordinator.importJob)
     }
 
     var body: some Scene {
         WindowGroup {
-            AppRootView(dependencies: dependencies)
+            AppRootView(coordinator: coordinator, settings: settings)
                 .msTheme(.smartBrief)
                 .roundedFont()
         }

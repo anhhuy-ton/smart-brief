@@ -16,4 +16,13 @@ nonisolated protocol SpeechTranscribing: Sendable {
     func prepareAsset(for locale: Locale) -> AsyncThrowingStream<Double, Error>
     
     func transcribe(fileAt url: URL, locale: Locale) -> AsyncThrowingStream<TranscriptSegment, Error>
+
+    /// Quick text for a few seconds of 16 kHz mono audio, for live text. Never downloads a model.
+    func transcribe(samples: [Float], locale: Locale) async throws -> String
+
+    /// Frees the memory of a loaded model, after any running work. It loads again when needed.
+    func unloadModel() async
+
+    /// Deletes every downloaded model. `availability(for:)` reports `.needsDownload` afterwards.
+    func removeDownloadedModels() async throws
 }

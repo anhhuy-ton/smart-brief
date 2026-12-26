@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import os
 @testable import SmartBrief
 
 nonisolated struct ScriptedSpeechTranscriber: SpeechTranscribing {
@@ -36,6 +37,17 @@ nonisolated struct ScriptedSpeechTranscriber: SpeechTranscribing {
             continuation.yield(1)
             continuation.finish()
         }
+    }
+
+    /// Counts deletions, so tests can tell whether one was allowed.
+    var removals = OSAllocatedUnfairLock(initialState: 0)
+
+    func unloadModel() async {}
+
+    func removeDownloadedModels() async throws { removals.withLock { $0 += 1 } }
+
+    func transcribe(samples: [Float], locale: Locale) async throws -> String {
+        segments.first?.text ?? ""
     }
 
     func transcribe(fileAt url: URL, locale: Locale) -> AsyncThrowingStream<TranscriptSegment, Error> {

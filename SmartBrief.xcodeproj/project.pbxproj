@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		962C256430C1BC7300689071 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 962C256330C1BC7300689071 /* WhisperKit */; };
 		962C25A230C1C00000689071 /* MoonStyle in Frameworks */ = {isa = PBXBuildFile; productRef = 962C25A130C1C00000689071 /* MoonStyle */; };
+		962C25B030C1D00000689071 /* RecordingWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 962C25B130C1D00000689071 /* RecordingWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,12 +27,34 @@
 			remoteGlobalIDString = 962C252230C1B0D800689071;
 			remoteInfo = SmartBrief;
 		};
+		962C25B230C1D00000689071 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 962C251B30C1B0D800689071 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 962C25B330C1D00000689071;
+			remoteInfo = RecordingWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		962C25C030C1D00000689071 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				962C25B030C1D00000689071 /* RecordingWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		962C252330C1B0D800689071 /* SmartBrief.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartBrief.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		962C253030C1B0DA00689071 /* SmartBriefTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SmartBriefTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		962C253A30C1B0DA00689071 /* SmartBriefUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SmartBriefUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		962C25B130C1D00000689071 /* RecordingWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RecordingWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -80,6 +103,16 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		962C25B530C1D00000689071 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		962C25B630C1D00000689071 /* RecordingWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RecordingWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -106,6 +139,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		962C25B830C1D00000689071 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -118,6 +158,8 @@
 				962C255230C1B44600689071 /* Services */,
 				962C255130C1B43E00689071 /* Models */,
 				962C255030C1B43900689071 /* Features */,
+				962C25B530C1D00000689071 /* Shared */,
+				962C25B630C1D00000689071 /* RecordingWidget */,
 				962C252530C1B0D800689071 /* SmartBrief */,
 				962C253330C1B0DA00689071 /* SmartBriefTests */,
 				962C253D30C1B0DA00689071 /* SmartBriefUITests */,
@@ -128,6 +170,7 @@
 		962C252430C1B0D800689071 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				962C25B130C1D00000689071 /* RecordingWidget.appex */,
 				962C252330C1B0D800689071 /* SmartBrief.app */,
 				962C253030C1B0DA00689071 /* SmartBriefTests.xctest */,
 				962C253A30C1B0DA00689071 /* SmartBriefUITests.xctest */,
@@ -145,10 +188,12 @@
 				962C251F30C1B0D800689071 /* Sources */,
 				962C252030C1B0D800689071 /* Frameworks */,
 				962C252130C1B0D800689071 /* Resources */,
+				962C25C030C1D00000689071 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				962C25B430C1D00000689071 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				962C252530C1B0D800689071 /* SmartBrief */,
@@ -158,6 +203,7 @@
 				962C255330C1B46700689071 /* Resources */,
 				962C255630C1B62100689071 /* AI */,
 				962C255730C1B62100689071 /* App */,
+				962C25B530C1D00000689071 /* Shared */,
 			);
 			name = SmartBrief;
 			packageProductDependencies = (
@@ -214,6 +260,27 @@
 			productReference = 962C253A30C1B0DA00689071 /* SmartBriefUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		962C25B330C1D00000689071 /* RecordingWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 962C25C130C1D00000689071 /* Build configuration list for PBXNativeTarget "RecordingWidget" */;
+			buildPhases = (
+				962C25B730C1D00000689071 /* Sources */,
+				962C25B830C1D00000689071 /* Frameworks */,
+				962C25B930C1D00000689071 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				962C25B530C1D00000689071 /* Shared */,
+				962C25B630C1D00000689071 /* RecordingWidget */,
+			);
+			name = RecordingWidget;
+			productName = RecordingWidget;
+			productReference = 962C25B130C1D00000689071 /* RecordingWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -234,6 +301,9 @@
 					962C253930C1B0DA00689071 = {
 						CreatedOnToolsVersion = 26.6;
 						TestTargetID = 962C252230C1B0D800689071;
+					};
+					962C25B330C1D00000689071 = {
+						CreatedOnToolsVersion = 26.6;
 					};
 				};
 			};
@@ -256,6 +326,7 @@
 			projectRoot = "";
 			targets = (
 				962C252230C1B0D800689071 /* SmartBrief */,
+				962C25B330C1D00000689071 /* RecordingWidget */,
 				962C252F30C1B0DA00689071 /* SmartBriefTests */,
 				962C253930C1B0DA00689071 /* SmartBriefUITests */,
 			);
@@ -278,6 +349,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		962C253830C1B0DA00689071 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		962C25B930C1D00000689071 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -308,6 +386,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		962C25B730C1D00000689071 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -320,6 +405,11 @@
 			isa = PBXTargetDependency;
 			target = 962C252230C1B0D800689071 /* SmartBrief */;
 			targetProxy = 962C253B30C1B0DA00689071 /* PBXContainerItemProxy */;
+		};
+		962C25B430C1D00000689071 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 962C25B330C1D00000689071 /* RecordingWidget */;
+			targetProxy = 962C25B230C1D00000689071 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -599,6 +689,64 @@
 			};
 			name = Release;
 		};
+		962C25C230C1D00000689071 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4B2UGH94B5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "RecordingWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = SmartBrief;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.SmartBrief.RecordingWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		962C25C330C1D00000689071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4B2UGH94B5;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "RecordingWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = SmartBrief;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.personal.SmartBrief.RecordingWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -634,6 +782,15 @@
 			buildConfigurations = (
 				962C254B30C1B0DA00689071 /* Debug */,
 				962C254C30C1B0DA00689071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		962C25C130C1D00000689071 /* Build configuration list for PBXNativeTarget "RecordingWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				962C25C230C1D00000689071 /* Debug */,
+				962C25C330C1D00000689071 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -11,16 +11,20 @@ import os
 
 actor WhisperKitTranscriber: SpeechTranscribing {
 
+    static let defaultModelsDirectory = URL.applicationSupportDirectory.appending(path: "WhisperModels", directoryHint: .isDirectory)
+
     nonisolated let engine = SpeechEngine.whisperKit
 
     private let modelName: String
     private let modelsDirectory: URL
     private let defaults: UserDefaults
     private var pipelineTask: Task<WhisperKit, Error>?
+    private var isPipelineBusy = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
 
     init(
         modelName: String,
-        modelsDirectory: URL = .applicationSupportDirectory.appending(path: "WhisperModels", directoryHint: .isDirectory),
+        modelsDirectory: URL = WhisperKitTranscriber.defaultModelsDirectory,
         defaults: UserDefaults = .standard
     ) {
         self.modelName = modelName
@@ -75,6 +79,60 @@ actor WhisperKitTranscriber: SpeechTranscribing {
         }
     }
 
+    func transcribe(samples: [Float], locale: Locale) async throws -> String {
+        guard let language = languageCode(for: locale) else { throw AIError.unsupportedLocale }
+        guard let folder = downloadedModelFolder() else { throw AIError.unavailable(reason: .modelNotReady) }
+        let pipeline = try await loadedPipeline(from: folder)
+        await acquirePipeline()
+        defer { releasePipeline() }
+        try Task.checkCancellation()
+
+        // One quick pass: the next one, a moment later, corrects mistakes.
+        let options = DecodingOptions(
+            task: .transcribe,
+            language: language,
+            temperatureFallbackCount: 0,
+            detectLanguage: false,
+            skipSpecialTokens: true,
+            withoutTimestamps: true
+        )
+        let results = try await pipeline.transcribe(audioArray: samples, decodeOptions: options)
+        return results.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func unloadModel() async {
+        await acquirePipeline()
+        defer { releasePipeline() }
+        pipelineTask = nil
+    }
+
+    func removeDownloadedModels() async throws {
+        await acquirePipeline()
+        defer { releasePipeline() }
+        pipelineTask = nil
+        if FileManager.default.fileExists(atPath: modelsDirectory.path) {
+            try FileManager.default.removeItem(at: modelsDirectory)
+        }
+        defaults.removeObject(forKey: storageKey)
+    }
+
+    /// WhisperKit reports segments through one shared callback, so live text and a file must not run together.
+    private func acquirePipeline() async {
+        guard isPipelineBusy else {
+            isPipelineBusy = true
+            return
+        }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+
+    private func releasePipeline() {
+        if waiters.isEmpty {
+            isPipelineBusy = false
+        } else {
+            waiters.removeFirst().resume()
+        }
+    }
+
     private func downloadAndLoad(progress: @escaping @Sendable (Double) -> Void) async throws {
         let folder: URL
 
@@ -106,6 +164,9 @@ actor WhisperKitTranscriber: SpeechTranscribing {
             throw AIError.unavailable(reason: .modelNotReady)
         }
         let pipeline = try await loadedPipeline(from: folder)
+        await acquirePipeline()
+        defer { releasePipeline() }
+        try Task.checkCancellation()
         let decodeOptions = DecodingOptions(
             task: .transcribe,
             language: language,

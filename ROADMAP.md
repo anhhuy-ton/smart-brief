@@ -73,10 +73,14 @@ Still to test on a real iPhone (planned for later; development happens on the Ma
 
 ### Week 2 (4 – 10 Jan) — Lively recording
 
-- Record screen: big button, waveform that follows the voice, elapsed time, haptics on start and stop.
-- The record button is the main action on the library screen; import becomes the second one.
-- Live Activity and Dynamic Island (new widget extension target): elapsed time, recording state and a stop button.
-- Live text only while the record screen is open. It stops when the screen locks, to save battery, and the final transcript is always made from the saved audio.
+Built on 2026-12-26 and tried in the simulator:
+- Record screen, always dark: bars that stay in place and follow the voice, elapsed time, haptics on start and stop.
+- Live text only while the record screen is open. It stops when the phone locks, never downloads a model, skips silence, and rests at least as long as it works. The final transcript is always made from the saved audio.
+- Live Activity and Dynamic Island (`RecordingWidget` target, code shared with the app in `Shared/`): time, state and a stop button. If the app dies, the clock stops within a minute and the card then asks the student to open the app.
+- Stopping from the Lock Screen saves at once. Transcription starts when the app is opened, until week 1's locked-phone test says otherwise.
+- Settings tab with storage: delete audio but keep the transcript, delete the speech model, clear temporary files. Audio is only offered for deletion once its transcript is ready.
+
+Still to test on a real iPhone: haptics, live text speed and heat, the stop button behind Face ID, and how fast temporary files grow. In the simulator Core ML kept an old 1.5 GB copy of the model after app reinstalls, 8.4 GB in all; clearing them left one 1.5 GB copy. If app updates do the same on iPhone, clear old copies automatically.
 
 **Done when:** you can start, lock the phone, follow the recording on the Lock Screen, and stop it from there.
 
@@ -125,7 +129,7 @@ Still to test on a real iPhone (planned for later; development happens on the Ma
 
 - Onboarding (3 screens): what the app does, that everything stays on the device, and microphone permission.
 - A reminder to follow the school's rules and get permission before recording a lecture.
-- Settings: delete or change the Whisper model.
+- Settings: choose the Whisper model (deleting it is done).
 - Vietnamese UI with String Catalogs.
 - Accessibility: Dynamic Type, VoiceOver labels, and contrast checks on every screen.
 - Performance: test a 2-hour recording, low battery, and low storage.
@@ -160,14 +164,16 @@ Unranked ideas:
 SmartBrief/
 ├── App/                 SmartBriefApp, AppCoordinator, dependency container
 ├── Coordinators/        LibraryCoordinator, CaptureCoordinator, StudyCoordinator (later)
-├── LiveActivity/        widget extension target (Phase 1, week 2)
+├── RecordingWidget/     Live Activity (widget extension target)
+├── Shared/              code in both the app and the widget
 ├── Features/
 │   ├── Library/         View + ViewModel
 │   ├── Capture/         Record, Import
 │   ├── Transcript/
 │   ├── Summary/
 │   ├── Quiz/
-│   └── Flashcards/
+│   ├── Flashcards/
+│   └── Settings/        storage, about
 ├── AI/
 │   ├── Speech/
 │   │   ├── SpeechTranscribing.swift      protocol + neutral types

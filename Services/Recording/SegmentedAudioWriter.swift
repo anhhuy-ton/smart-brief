@@ -25,7 +25,7 @@ nonisolated final class SegmentedAudioWriter: @unchecked Sendable {
     private var file: AVAudioFile?
     private var framesInPart: AVAudioFramePosition = 0
     private var totalFrames: AVAudioFramePosition = 0
-    private var converter: AVAudioConverter?
+    private let converter = BufferConverter(format: SegmentedAudioWriter.format)
     private var isClosed = false
 
     /// `onFailure` runs at most once, on the thread that called `append`. Nothing is written after it.
@@ -51,7 +51,7 @@ nonisolated final class SegmentedAudioWriter: @unchecked Sendable {
         let failure: (any Error)? = lock.withLock {
             guard !isClosed else { return nil }
             do {
-                try write(try converted(buffer))
+                try write(try converter.convert(buffer))
                 return nil
             } catch {
                 closePart()
@@ -99,31 +99,5 @@ nonisolated final class SegmentedAudioWriter: @unchecked Sendable {
         file?.close()
         file = nil
         framesInPart = 0
-    }
-
-    private func converted(_ buffer: AVAudioPCMBuffer) throws -> AVAudioPCMBuffer {
-        if converter?.inputFormat != buffer.format {
-            converter = AVAudioConverter(from: buffer.format, to: Self.format)
-            converter?.downmix = true
-        }
-        let ratio = Self.format.sampleRate / buffer.format.sampleRate
-        let capacity = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up)) + 64
-        guard let converter, let output = AVAudioPCMBuffer(pcmFormat: Self.format, frameCapacity: capacity) else {
-            throw RecordingFailure.writeFailed
-        }
-
-        var isConsumed = false
-        var conversionError: NSError?
-        let status = converter.convert(to: output, error: &conversionError) { _, inputStatus in
-            guard !isConsumed else {
-                inputStatus.pointee = .noDataNow
-                return nil
-            }
-            isConsumed = true
-            inputStatus.pointee = .haveData
-            return buffer
-        }
-        if status == .error { throw conversionError ?? RecordingFailure.writeFailed }
-        return output
     }
 }
