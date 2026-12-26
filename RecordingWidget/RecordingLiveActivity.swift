@@ -40,13 +40,13 @@ struct RecordingLiveActivity: Widget {
                 if context.state.isRunning(isStale: context.isStale) {
                     Clock(state: context.state)
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(.lime)
+                        .foregroundStyle(Midnight.violet)
                         .frame(maxWidth: 56)
                 }
             } minimal: {
                 PhaseIcon(state: context.state, isStale: context.isStale)
             }
-            .keylineTint(.lime)
+            .keylineTint(Midnight.violet)
         }
     }
 }
@@ -117,10 +117,10 @@ private struct StopButton: View {
         if !isStale, state.phase == .recording || state.phase == .paused {
             Button(intent: StopRecordingIntent()) {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(.red)
+                    .fill(Midnight.red)
                     .frame(width: 21, height: 21)
                     .frame(width: 56, height: 56)
-                    .background(.red.opacity(0.24), in: .circle)
+                    .background(Midnight.red.opacity(0.24), in: .circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Stop recording")
@@ -138,14 +138,14 @@ private struct PhaseIcon: View {
 
     var body: some View {
         if isStale {
-            Image(systemName: "questionmark").foregroundStyle(.orange)
+            Image(systemName: "questionmark").foregroundStyle(Midnight.amber)
         } else {
             switch state.phase {
-            case .recording: Image(systemName: "waveform").foregroundStyle(.lime)
-            case .paused: Image(systemName: "pause.fill").foregroundStyle(.orange)
-            case .saving: Image(systemName: "arrow.down.to.line").foregroundStyle(.lime)
-            case .saved: Image(systemName: "checkmark").foregroundStyle(.lime)
-            case .stopped: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            case .recording: Image(systemName: "waveform").foregroundStyle(Midnight.violet)
+            case .paused: Image(systemName: "pause.fill").foregroundStyle(Midnight.amber)
+            case .saving: Image(systemName: "arrow.down.to.line").foregroundStyle(Midnight.violet)
+            case .saved: Image(systemName: "checkmark").foregroundStyle(Midnight.leaf)
+            case .stopped: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Midnight.amber)
             }
         }
     }
@@ -155,9 +155,4 @@ private extension RecordingActivityAttributes.ContentState {
     func isRunning(isStale: Bool) -> Bool {
         phase == .recording && !isStale
     }
-}
-
-private extension ShapeStyle where Self == Color {
-    /// The app's accent in dark mode.
-    static var lime: Color { Color(red: 180 / 255, green: 245 / 255, blue: 63 / 255) }
 }

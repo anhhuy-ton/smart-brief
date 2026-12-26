@@ -3,7 +3,6 @@
 //  SmartBrief
 //
 //  The running recording: time, waveform, live text and stop.
-//  Always dark, so it stays discreet in class and saves power.
 //
 
 import MoonStyle
@@ -40,8 +39,6 @@ struct RecordingView: View {
         .padding(theme.spacing.large)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .msBackground(\.background)
-        .environment(\.colorScheme, .dark)
-        .preferredColorScheme(.dark)
         .sensoryFeedback(trigger: recorder.state) { old, new in
             switch (old, new) {
             case (.starting, .recording): .impact(weight: .medium)

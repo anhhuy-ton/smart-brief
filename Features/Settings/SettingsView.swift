@@ -17,7 +17,7 @@ struct SettingsView: View {
                     "Storage",
                     subtitle: storage.usage.map { "\($0.total.fileSize)" },
                     systemImage: "internaldrive.fill",
-                    tileColor: .gray,
+                    tileColor: .indigo,
                     accessory: .disclosure,
                     action: onShowStorage
                 )

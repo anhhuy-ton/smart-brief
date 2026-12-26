@@ -15,6 +15,12 @@ struct StorageView: View {
             if let usage = model.usage {
                 Section {
                     MSListRow("Used by SmartBrief", accessory: .value("\(usage.total.fileSize)"))
+                        .listRowSeparator(usage.total > 0 ? .hidden : .automatic, edges: .bottom)
+                    if usage.total > 0 {
+                        StorageBar(usage: usage)
+                            .listRowInsets(.top, 0)
+                            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                    }
                     if let free = model.freeBytes {
                         MSListRow("Free on this iPhone", accessory: .value("\(free.fileSize)"))
                     }
@@ -46,7 +52,7 @@ struct StorageView: View {
                 "Audio",
                 subtitle: "\(usage.audio.fileSize)",
                 systemImage: "waveform",
-                tileColor: .gray,
+                tileColor: .pink,
                 accessory: .disclosure,
                 action: onShowAudio
             )
@@ -55,7 +61,7 @@ struct StorageView: View {
                     "Unfinished recordings",
                     subtitle: "\(usage.unfinishedRecordings.fileSize)",
                     systemImage: "mic.fill",
-                    tileColor: .gray
+                    tileColor: .pink
                 )
             }
         } footer: {
@@ -69,7 +75,7 @@ struct StorageView: View {
                 "Speech model",
                 subtitle: "\(usage.models.fileSize)",
                 systemImage: "text.bubble.fill",
-                tileColor: .gray
+                tileColor: .blue
             )
             DeleteButton(
                 title: "Delete speech model",
@@ -86,7 +92,7 @@ struct StorageView: View {
                 "Temporary files",
                 subtitle: "\(usage.temporary.fileSize)",
                 systemImage: "clock.fill",
-                tileColor: .gray
+                tileColor: .orange
             )
             DeleteButton(
                 title: "Clear temporary files",

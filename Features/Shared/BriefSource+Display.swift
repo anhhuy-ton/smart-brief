@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import MoonStyle
 
 extension BriefSource {
     var systemImage: String {
@@ -11,6 +12,14 @@ extension BriefSource {
         case .file: "doc.fill"
         case .photos: "photo.on.rectangle"
         case .recording: "mic.fill"
+        }
+    }
+
+    var tileColor: MSIconTileColor {
+        switch self {
+        case .file: .indigo
+        case .photos: .blue
+        case .recording: .pink
         }
     }
 

@@ -43,7 +43,7 @@ struct AudioFilesView: View {
                                     pending = brief
                                     isConfirming = true
                                 }
-                                .tint(.red)
+                                .tint(Midnight.red)
                             }
                         }
                     } footer: {

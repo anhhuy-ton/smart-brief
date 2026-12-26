@@ -12,8 +12,10 @@ struct TranscriptSegmentRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: theme.spacing.small) {
-            MSText(verbatim: timestamp, style: .caption1, color: \.secondaryLabel)
+            Text(verbatim: timestamp)
+                .font(.caption)
                 .monospacedDigit()
+                .foregroundStyle(Midnight.violet)
             MSText(verbatim: segment.text)
         }
     }

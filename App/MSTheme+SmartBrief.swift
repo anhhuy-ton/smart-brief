@@ -7,11 +7,15 @@ import MoonStyle
 import SwiftUI
 
 extension MSTheme {
-    /// Lime accent. In dark mode the accent is bright, so content on top of it is black.
-    ///
-    /// Reads the asset by name: `Color.accentColor` turns system blue when `UIAppearance` is used in the app's `init`.
+    /// Xcode's Midnight colors. The app is always dark (`UIUserInterfaceStyle` in Info.plist).
     static let smartBrief = MSTheme(
-        tint: Color("AccentColor"),
-        onTint: Color(light: .white, dark: .black)
+        tint: Midnight.violet,
+        onTint: .white,
+        status: MSStatusColors(
+            success: Midnight.leaf,
+            warning: Midnight.amber,
+            destructive: Midnight.red,
+            info: Midnight.blue
+        )
     )
 }

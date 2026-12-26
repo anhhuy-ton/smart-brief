@@ -74,7 +74,7 @@ struct ImportSourceView: View {
                 "Choose a file",
                 subtitle: "m4a, mp3, wav, mp4 or mov",
                 systemImage: "doc.fill",
-                tileColor: .blue,
+                tileColor: BriefSource.file.tileColor,
                 action: { isFileImporterPresented = true }
             )
             PhotosPicker(selection: $photosItem, matching: .videos, photoLibrary: .shared()) {
@@ -82,7 +82,7 @@ struct ImportSourceView: View {
                     "Choose a video from Photos",
                     subtitle: isLoadingVideo ? "Loading video…" : nil,
                     systemImage: "photo.on.rectangle",
-                    tileColor: .orange
+                    tileColor: BriefSource.photos.tileColor
                 )
             }
             .disabled(isLoadingVideo)
@@ -93,7 +93,7 @@ struct ImportSourceView: View {
 
     private func detailsSection(for picked: PickedMedia) -> some View {
         Section {
-            MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: .gray)
+            MSListRow("\(picked.url.lastPathComponent)", systemImage: picked.source.systemImage, tileColor: picked.source.tileColor)
             MSTextField("Title", text: $title, variant: .plain)
             Picker("Language", selection: $language) {
                 ForEach(ImportLanguage.allCases) { language in
