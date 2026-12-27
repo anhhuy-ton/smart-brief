@@ -1,5 +1,7 @@
 # SmartBrief
 
+[![Test](https://github.com/anhhuy-ton/smart-brief/actions/workflows/test.yml/badge.svg)](https://github.com/anhhuy-ton/smart-brief/actions/workflows/test.yml)
+
 SmartBrief is an iPhone app for students: press one button, put the phone away, and read the lecture afterwards. Audio is recorded and turned into text on the device. A one-minute summary is the first thing you see after a lecture. The [roadmap](ROADMAP.md) has the plan.
 
 **Working now:** recording with live text, Lock Screen and Dynamic Island controls, recovery after a crash, audio and video import, transcripts and summaries in English and Vietnamese, and storage management. Summaries need Apple Intelligence.

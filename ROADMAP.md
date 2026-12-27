@@ -47,7 +47,7 @@ The English and Vietnamese spikes were reported as passing on 2026-12-06. Backgr
 
 Leftovers:
 - Write the spike results in `Docs/spikes.md`.
-- Add a GitHub Actions workflow that builds and tests.
+- Done on 2026-12-27: GitHub Actions builds the app and runs the unit tests (`.github/workflows/test.yml`).
 
 ## Phase 1 — January build (28 Dec – 31 Jan)
 
