@@ -84,7 +84,8 @@ final class AppCoordinator: ADCoordinator {
                 briefID: id,
                 importJob: importJob,
                 onSummarize: { [weak self] in self?.summarize(id) },
-                onShowTranscript: { [weak self] start in self?.push(.transcript(id, start: start)) }
+                onShowTranscript: { [weak self] start in self?.push(.transcript(id, start: start)) },
+                onQuiz: { [weak self] in self?.push(.quiz(id)) }
             )
             .toolbarVisibility(.hidden, for: .tabBar)
         case .transcript(let id, let start):
@@ -96,6 +97,15 @@ final class AppCoordinator: ADCoordinator {
                 onRetry: { [weak self] in self?.retry(id) }
             )
             .toolbarVisibility(.hidden, for: .tabBar)
+        case .quiz(let id):
+            if let brief = brief(withID: id) {
+                QuizView(
+                    model: QuizViewModel(brief: brief, service: self.dependencies.quizzes),
+                    player: player,
+                    onClose: { [weak self] in self?.path.removeAll { $0 == .quiz(id) } }
+                )
+                .toolbarVisibility(.hidden, for: .tabBar)
+            }
         case .importMedia:
             ImportSourceView(
                 onStart: { [weak self] request in self?.startImport(request) },
@@ -229,7 +239,7 @@ final class AppCoordinator: ADCoordinator {
         try? dependencies.importService.delete(brief)
         path.removeAll { route in
             switch route {
-            case .summary(id), .transcript(id, _): true
+            case .summary(id), .transcript(id, _), .quiz(id): true
             default: false
             }
         }

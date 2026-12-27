@@ -21,17 +21,17 @@ flowchart TB
 
     subgraph FEATURES["Features: SwiftUI screens"]
         direction LR
-        Library ~~~ Recording ~~~ Import ~~~ Summary ~~~ Transcript ~~~ Settings
+        Library ~~~ Recording ~~~ Import ~~~ Summary ~~~ Quiz ~~~ Transcript ~~~ Settings
     end
 
     subgraph SERVICES["Services: app logic, no UI"]
         direction LR
-        Recorder["<b>Recording</b><br/>RecordingController<br/>RecordingStore<br/>LiveTranscript"] ~~~ Importer["<b>Import</b><br/>ImportJob<br/>ImportService"] ~~~ Audio["<b>Audio</b><br/>AudioExtractor"] ~~~ Storage["<b>Storage</b><br/>StorageService"] ~~~ Playback["<b>Playback</b><br/>AudioPlayer"] ~~~ Generation["<b>Generation</b><br/>SummaryService<br/>SummarizationService<br/>KeyPointLocator"]
+        Recorder["<b>Recording</b><br/>RecordingController<br/>RecordingStore<br/>LiveTranscript"] ~~~ Importer["<b>Import</b><br/>ImportJob<br/>ImportService"] ~~~ Audio["<b>Audio</b><br/>AudioExtractor"] ~~~ Storage["<b>Storage</b><br/>StorageService"] ~~~ Playback["<b>Playback</b><br/>AudioPlayer"] ~~~ Generation["<b>Generation</b><br/>SummaryService<br/>SummarizationService<br/>QuizService<br/>QuizGenerator<br/>KeyPointLocator"]
     end
 
     subgraph MODELS["Models: saved data and generated content"]
         direction LR
-        Brief[("Brief<br/>BriefSegment")] ~~~ Output["LectureSummary<br/>KeyPoint"]
+        Brief[("Brief<br/>BriefSegment")] ~~~ Output["LectureSummary<br/>KeyPoint<br/>Quiz"]
     end
 
     subgraph AI["AI: engines behind protocols"]

@@ -128,6 +128,10 @@ Still to test on a real iPhone: haptics, live text speed and heat, the stop butt
 
 - **Quick quiz:** 3–5 questions per lecture with instant feedback. A wrong answer plays the part of the lecture that explains it. Builds on the existing `Quiz` models.
 - Save each attempt and its score.
+- **Quiz status (2026-12-27):** built early and tried in the iOS 27.3 simulator. The student starts it from the summary; it takes about 25–50 s to write 3–5 questions.
+  - Each question comes from its own two-minute passage near a key point. Never list earlier questions in the prompt: the model copies them.
+  - The model must solve its own question without the key, or the question is dropped. A few doubtful ones still get through, so read 10 quizzes by hand.
+  - Not tried yet: a real iPhone.
 - **Start faster:** one App Intent that starts recording from the Action button, Siri and Shortcuts.
 
 **Done when:** 10 test quizzes have no repeated questions and no wrong answer keys, and recording starts from the Action button.
@@ -178,11 +182,12 @@ SmartBrief/
 │   ├── Transcript/
 │   ├── Settings/        storage, about
 │   ├── Summary/         week 3
+│   ├── Quiz/
 │   └── Shared/          display names and pickers used by several screens
 ├── Services/            no UI
 │   ├── Import/          ImportJob, ImportService
 │   ├── Recording/       RecordingController, RecordingStore, LiveTranscript, RecordingActivity
-│   ├── Generation/      SummarizationService, Prompts
+│   ├── Generation/      SummarizationService, QuizGenerator, Prompts
 │   │   └── Apple/       @Generable twins of the app's models
 │   ├── Chunking/        TranscriptChunker (sized from the provider's context window)
 │   ├── Audio/           AudioExtractor, Player (later)

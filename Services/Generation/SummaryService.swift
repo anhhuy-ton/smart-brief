@@ -25,7 +25,7 @@ final class SummaryService {
     func summarize(_ brief: Brief, onProgress: @escaping @MainActor @Sendable (Double) -> Void = { _ in }) async {
         brief.summaryFailure = nil
         do {
-            try await checkAvailability(for: brief.locale)
+            try await provider.requireAvailable(for: brief.locale)
             let segments = brief.orderedSegments.map { TranscriptSegment(text: $0.text, start: $0.start, end: $0.end) }
             let summary = try await summarizer.summarize(segments, locale: brief.locale) { await onProgress($0) }
             try Task.checkCancellation()
@@ -40,14 +40,6 @@ final class SummaryService {
             }
         }
         try? context.save()
-    }
-
-    private func checkAvailability(for locale: Locale) async throws {
-        switch await provider.availability(for: locale) {
-        case .available: return
-        case .needsDownload: throw AIError.unavailable(reason: .modelNotReady)
-        case .unavailable(let reason): throw AIError.unavailable(reason: reason)
-        }
     }
 
     /// A recording starts out named after its date. Imported files keep the name the user knows.

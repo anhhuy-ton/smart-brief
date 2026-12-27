@@ -44,6 +44,34 @@ nonisolated enum Prompts {
         )
     }
 
+    /// Earlier questions are not listed here: the small model copies them instead of avoiding them.
+    static func question(about text: String, temperature: Double, locale: Locale) -> GenerationRequest {
+        GenerationRequest(
+            instructions: """
+            You write one multiple-choice question that checks whether a student understood a lecture.
+            Ask about the subject itself: an idea, a definition, a cause or a result. \
+            Never ask about the lecturer, the course, homework or exams. \
+            The student does not see the text, so never mention a text, passage or transcript.
+            Exactly one answer may be right. Each wrong answer must contradict the lecture, \
+            not be another example or another name of the right one. \
+            Use only information from the transcript. \(languageRule(for: locale))
+            """,
+            prompt: "Transcript:\n\(text)",
+            temperature: temperature,
+            maximumResponseTokens: responseLimit
+        )
+    }
+
+    static func solution(to question: QuizQuestion, using text: String) -> GenerationRequest {
+        let options = question.options.enumerated().map { "\($0 + 1). \($1)" }.joined(separator: "\n")
+        return GenerationRequest(
+            instructions: "You answer a multiple-choice question using only the transcript of a lecture. List every option that is right.",
+            prompt: "Transcript:\n\(text)\n\nQuestion: \(question.prompt)\n\(options)",
+            temperature: 0,
+            maximumResponseTokens: 100
+        )
+    }
+
     private static func languageRule(for locale: Locale) -> String {
         locale.language.languageCode == .vietnamese ? "Write in Vietnamese." : "Write in English."
     }

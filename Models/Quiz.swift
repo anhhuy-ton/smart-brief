@@ -2,11 +2,13 @@
 //  Quiz.swift
 //  SmartBrief
 //
-//  Created by Huy Ton on 6/12/26.
+//  The questions of one lecture and every finished try, saved with its Brief.
 //
 
 import Foundation
 
-nonisolated struct Quiz: StructuredOutput, Hashable {
-    let questions: [QuizQuestion]
+nonisolated struct Quiz: Codable, Hashable, Sendable {
+    var questions: [QuizQuestion]
+    /// Oldest first. Kept when new questions replace the old ones.
+    var attempts: [QuizAttempt] = []
 }

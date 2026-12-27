@@ -15,6 +15,7 @@ final class AppDependencies {
     let transcriber: any SpeechTranscribing
     let importService: ImportService
     let summaries: SummaryService
+    let quizzes: QuizService
     let recorder: RecordingController
     let storage: StorageService
     let space: RecordingSpace
@@ -41,6 +42,7 @@ final class AppDependencies {
         )
         importService = ImportService(extractor: extractor, transcriber: transcriber, context: container.mainContext)
         summaries = SummaryService(provider: languageModel, context: container.mainContext)
+        quizzes = QuizService(provider: languageModel, context: container.mainContext)
         recorder = RecordingController(
             store: recordings,
             capture: capture,

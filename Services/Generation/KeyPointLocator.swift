@@ -54,7 +54,7 @@ nonisolated struct KeyPointLocator {
             .reduce(into: []) { $0.formUnion(wordsBySegment[$1]) }
     }
 
-    private static func words(in text: String) -> Set<String> {
+    static func words(in text: String) -> Set<String> {
         Set(text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
     }
 }

@@ -25,6 +25,8 @@ final class Brief {
     var summaryData: Data?
     /// Raw value of `SummaryFailure`.
     var summaryFailureRaw: String?
+    /// A `Quiz` as JSON, like the summary.
+    var quizData: Data?
 
     @Relationship(deleteRule: .cascade, inverse: \BriefSegment.brief)
     var segments: [BriefSegment] = []
@@ -68,6 +70,11 @@ final class Brief {
         set { summaryFailureRaw = newValue?.rawValue }
     }
 
+    var quiz: Quiz? {
+        get { quizData.flatMap { try? JSONDecoder().decode(Quiz.self, from: $0) } }
+        set { quizData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
     var locale: Locale {
         Locale(identifier: localeIdentifier)
     }
@@ -99,6 +106,7 @@ final class Brief {
         failureRaw = nil
         summary = nil
         summaryFailure = nil
+        quiz = nil
         status = .importing
     }
 

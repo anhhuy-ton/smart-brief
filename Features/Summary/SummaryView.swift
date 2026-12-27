@@ -19,17 +19,20 @@ struct SummaryView: View {
     let onSummarize: () -> Void
     /// The time to open the transcript at, or nil for its beginning.
     let onShowTranscript: (TimeInterval?) -> Void
+    let onQuiz: () -> Void
 
     init(
         briefID: UUID,
         importJob: ImportJob,
         onSummarize: @escaping () -> Void,
-        onShowTranscript: @escaping (TimeInterval?) -> Void
+        onShowTranscript: @escaping (TimeInterval?) -> Void,
+        onQuiz: @escaping () -> Void
     ) {
         _briefs = Query(filter: #Predicate<Brief> { $0.id == briefID })
         self.importJob = importJob
         self.onSummarize = onSummarize
         self.onShowTranscript = onShowTranscript
+        self.onQuiz = onQuiz
     }
 
     var body: some View {
@@ -74,6 +77,14 @@ struct SummaryView: View {
                             .offset(y: index < shownPoints || reduceMotion ? 0 : 16)
                     }
                 }
+                VStack(spacing: theme.spacing.small) {
+                    ADButton("Quiz yourself", systemImage: "checklist", isFullWidth: true, action: onQuiz)
+                        .controlSize(.large)
+                    if let last = brief.quiz?.attempts.last {
+                        ADText("Last score: \(last.score)", style: .footnote, color: \.secondaryLabel)
+                    }
+                }
+                .frame(maxWidth: .infinity)
                 if summary.isPartial {
                     ADText("Apple Intelligence declined to read a part of this lecture, so that part is missing here.", style: .footnote, color: \.secondaryLabel)
                 }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-nonisolated enum AIError: Error, Sendable {
+nonisolated enum AIError: Error, Equatable, Sendable {
     case unavailable(reason: UnavailableReason)
     case unsupportedLocale
     case contextWindowExceeded
