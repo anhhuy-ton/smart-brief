@@ -6,7 +6,9 @@
 import Foundation
 
 enum AppRoute: Hashable {
-    case transcript(UUID)
+    case summary(UUID)
+    /// `start` is the time to open at, in seconds.
+    case transcript(UUID, start: TimeInterval? = nil)
     case importMedia
     case processing
     case recording

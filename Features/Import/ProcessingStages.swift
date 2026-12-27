@@ -12,12 +12,20 @@ struct ProcessingStages: Equatable {
     let download: ProcessingStageStatus
     let extract: ProcessingStageStatus
     let transcribe: ProcessingStageStatus
+    let summarize: ProcessingStageStatus
 
-    init(showsDownload: Bool, download: ProcessingStageStatus, extract: ProcessingStageStatus, transcribe: ProcessingStageStatus) {
+    init(
+        showsDownload: Bool,
+        download: ProcessingStageStatus,
+        extract: ProcessingStageStatus,
+        transcribe: ProcessingStageStatus,
+        summarize: ProcessingStageStatus = .waiting
+    ) {
         self.showsDownload = showsDownload
         self.download = download
         self.extract = extract
         self.transcribe = transcribe
+        self.summarize = summarize
     }
 
     init(_ state: ImportState) {
@@ -30,8 +38,10 @@ struct ProcessingStages: Equatable {
             self.init(showsDownload: false, download: .done, extract: .running, transcribe: .waiting)
         case .transcribing:
             self.init(showsDownload: false, download: .done, extract: .done, transcribe: .running)
+        case .summarizing:
+            self.init(showsDownload: false, download: .done, extract: .done, transcribe: .done, summarize: .running)
         case .finished:
-            self.init(showsDownload: false, download: .done, extract: .done, transcribe: .done)
+            self.init(showsDownload: false, download: .done, extract: .done, transcribe: .done, summarize: .done)
         case .failed(_, .downloadModel, _):
             self.init(showsDownload: true, download: .failed, extract: .waiting, transcribe: .waiting)
         case .failed(_, .extractAudio, _):

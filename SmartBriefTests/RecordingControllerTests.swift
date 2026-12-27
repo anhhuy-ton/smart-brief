@@ -213,7 +213,7 @@ struct RecordingControllerTests {
 
         let brief = try #require(try environment.briefs().first)
         #expect(brief.status == .ready)
-        #expect(coordinator.path == [.transcript(brief.id)])
+        #expect(coordinator.path == [.summary(brief.id)])
     }
 
     @Test func importsCutOffByAQuitCanBeTriedAgain() throws {

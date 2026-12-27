@@ -14,6 +14,7 @@ final class AppDependencies {
     let container: ModelContainer
     let transcriber: any SpeechTranscribing
     let importService: ImportService
+    let summaries: SummaryService
     let recorder: RecordingController
     let storage: StorageService
     let space: RecordingSpace
@@ -22,6 +23,7 @@ final class AppDependencies {
         container: ModelContainer,
         extractor: AudioExtractor,
         transcriber: any SpeechTranscribing,
+        languageModel: any LanguageModelProviding,
         recordings: RecordingStore,
         capture: any AudioCapturing,
         space: RecordingSpace,
@@ -38,6 +40,7 @@ final class AppDependencies {
             cachesDirectory: cachesDirectory
         )
         importService = ImportService(extractor: extractor, transcriber: transcriber, context: container.mainContext)
+        summaries = SummaryService(provider: languageModel, context: container.mainContext)
         recorder = RecordingController(
             store: recordings,
             capture: capture,
@@ -52,6 +55,7 @@ final class AppDependencies {
             container: try ModelContainer(for: Brief.self, BriefSegment.self),
             extractor: AudioExtractor(audioDirectory: AudioExtractor.defaultAudioDirectory),
             transcriber: WhisperKitTranscriber(modelName: WhisperKitTranscriber.recommendedModelName),
+            languageModel: FoundationModelsProvider(),
             recordings: RecordingStore(directory: RecordingStore.defaultDirectory),
             capture: MicrophoneCapture(),
             space: .device,

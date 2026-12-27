@@ -133,7 +133,7 @@ struct LiveRecordingTests {
         await coordinator.didBecomeActive()?.value
         try await environment.waitUntil { !coordinator.importJob.isRunning }
         #expect(brief.status == .ready)
-        #expect(coordinator.path == [.transcript(brief.id)])
+        #expect(coordinator.path == [.summary(brief.id)])
         #expect(coordinator.didBecomeActive() == nil, "Runs once")
     }
 

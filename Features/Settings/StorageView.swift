@@ -9,6 +9,7 @@ import SwiftUI
 struct StorageView: View {
     @ObservedObject var model: StorageViewModel
     let onShowAudio: () -> Void
+    let onShowModels: () -> Void
 
     var body: some View {
         List {
@@ -72,19 +73,15 @@ struct StorageView: View {
 
         Section {
             ADListRow(
-                "Speech model",
-                subtitle: "\(usage.models.fileSize)",
+                "Speech models",
+                subtitle: modelsSubtitle(usage.models),
                 systemImage: "text.bubble.fill",
-                tileColor: .blue
+                tileColor: .blue,
+                accessory: .disclosure,
+                action: onShowModels
             )
-            DeleteButton(
-                title: "Delete speech model",
-                question: "Delete the speech model?",
-                consequence: "Frees \(usage.models.fileSize). SmartBrief downloads it again before the next transcript.",
-                isDisabled: usage.models == 0 || model.isModelInUse
-            ) { Task { await model.deleteModels() } }
         } footer: {
-            footer("Turns speech into text on this iPhone.")
+            Text("They turn speech into text on this iPhone.")
         }
 
         Section {
@@ -102,6 +99,15 @@ struct StorageView: View {
             ) { Task { await model.clearTemporaryFiles() } }
         } footer: {
             footer("Files the speech model makes to start faster. Old ones can pile up.")
+        }
+    }
+
+    private func modelsSubtitle(_ bytes: Int64) -> LocalizedStringKey {
+        let downloaded = model.models.filter { $0.folder != nil }
+        switch downloaded.count {
+        case 0: return "Not downloaded"
+        case 1: return "\(downloaded[0].name) · \(bytes.fileSize)"
+        default: return "\(downloaded.count) models · \(bytes.fileSize)"
         }
     }
 

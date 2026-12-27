@@ -24,10 +24,18 @@ struct ProcessingStagesTests {
         #expect(transcribing.transcribe == .running)
     }
 
+    @Test func summarizingComesAfterTheTranscript() {
+        let stages = ProcessingStages(.summarizing(fraction: 0.5))
+        #expect(stages.transcribe == .done)
+        #expect(stages.summarize == .running)
+        #expect(ProcessingStages(.transcribing(fraction: 0.5, duration: 60)).summarize == .waiting)
+    }
+
     @Test func finishedMarksEverythingDone() {
         let stages = ProcessingStages(.finished(briefID: UUID()))
         #expect(stages.extract == .done)
         #expect(stages.transcribe == .done)
+        #expect(stages.summarize == .done)
     }
 
     @Test func failureWhilePreparingTheModelFailsTheDownloadRow() {

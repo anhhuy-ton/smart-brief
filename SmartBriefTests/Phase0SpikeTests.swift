@@ -85,8 +85,8 @@ struct Phase0SpikeTests {
         let start = clock.now
         let summary = try await service.summarize(segments, locale: locale)
         print("[spike] summary in \(clock.now - start), memory \(memoryFootprintMB()) MB")
-        print("[spike] \(summary.title)\n\(summary.oneLineSummary)\n" + summary.keyPoints.map { "- \($0)" }.joined(separator: "\n"))
-        #expect(!summary.keyPoints.isEmpty)
+        print("[spike] \(summary.title)\n\(summary.sentence)\n" + summary.points.map { "- \($0.title): \($0.detail)" }.joined(separator: "\n"))
+        #expect(!summary.points.isEmpty)
     }
 
     // MARK: - Helpers

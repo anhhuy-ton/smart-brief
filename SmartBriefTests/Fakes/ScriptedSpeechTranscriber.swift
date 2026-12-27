@@ -44,7 +44,13 @@ nonisolated struct ScriptedSpeechTranscriber: SpeechTranscribing {
 
     func unloadModel() async {}
 
-    func removeDownloadedModels() async throws { removals.withLock { $0 += 1 } }
+    static let model = SpeechModel(
+        id: "openai_whisper-tiny", name: "Whisper Tiny", state: .active, isEnglishOnly: false, folder: nil, downloadedAt: nil
+    )
+
+    func models() async -> [SpeechModel] { [Self.model] }
+
+    func removeModel(_ model: SpeechModel) async throws { removals.withLock { $0 += 1 } }
 
     func transcribe(samples: [Float], locale: Locale) async throws -> String {
         segments.first?.text ?? ""

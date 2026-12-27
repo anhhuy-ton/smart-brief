@@ -23,6 +23,9 @@ nonisolated protocol SpeechTranscribing: Sendable {
     /// Frees the memory of a loaded model, after any running work. It loads again when needed.
     func unloadModel() async
 
-    /// Deletes every downloaded model. `availability(for:)` reports `.needsDownload` afterwards.
-    func removeDownloadedModels() async throws
+    /// The model that makes the transcripts comes first, even before it is downloaded.
+    func models() async -> [SpeechModel]
+
+    /// Deletes one model from the device. The active one is downloaded again when needed.
+    func removeModel(_ model: SpeechModel) async throws
 }

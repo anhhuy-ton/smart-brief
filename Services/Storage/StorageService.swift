@@ -16,13 +16,17 @@ nonisolated struct StorageService: Sendable {
     let cachesDirectory: URL
 
     @concurrent
-    func usage() async -> StorageUsage {
+    func usage(of speechModels: [SpeechModel] = []) async -> StorageUsage {
         let audioFiles = sizes(in: audioDirectory)
         return StorageUsage(
             audio: audioFiles.values.reduce(0, +),
             unfinishedRecordings: size(of: recordingsDirectory),
             models: size(of: modelsDirectory),
             temporary: size(of: cachesDirectory),
+            modelSizes: Dictionary(
+                speechModels.map { ($0.id, $0.folder.map(size) ?? 0) },
+                uniquingKeysWith: { first, _ in first }
+            ),
             audioFiles: audioFiles
         )
     }

@@ -31,13 +31,21 @@ struct SummarizationServiceTests {
     }
 
     @Test func returnsTheCombinedSummary() async throws {
-        let expected = BriefSummary(title: "Photosynthesis", oneLineSummary: "How plants eat light.", keyPoints: ["Light"])
-        let provider = RecordingLanguageModelProvider(briefSummary: expected)
+        let provider = RecordingLanguageModelProvider(briefSummary: BriefSummary(
+            title: "Photosynthesis",
+            oneLineSummary: "How plants eat light.",
+            keyPoints: [SummaryPoint(title: "Light", detail: "It is food.")]
+        ))
         let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
 
         let summary = try await service.summarize(segments(count: 2, length: 10), locale: english)
 
-        #expect(summary == expected)
+        #expect(summary == LectureSummary(
+            title: "Photosynthesis",
+            sentence: "How plants eat light.",
+            points: [KeyPoint(title: "Light", detail: "It is food.", start: nil)],
+            isPartial: false
+        ))
     }
 
     @Test func sendsChunkTextToTheModel() async throws {
@@ -78,6 +86,77 @@ struct SummarizationServiceTests {
         #expect(provider.requests.allSatisfy { $0.instructions.contains("Write in Vietnamese.") })
     }
 
+    @Test func limitsTheLengthOfEveryAnswer() async throws {
+        let provider = RecordingLanguageModelProvider()
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+
+        _ = try await service.summarize(segments(count: 1, length: 10), locale: vietnamese)
+
+        #expect(provider.requests.allSatisfy { $0.maximumResponseTokens != nil })
+    }
+
+    @Test func usesSmallerPartsWhenTheModelRunsOutOfRoom() async throws {
+        let provider = RecordingLanguageModelProvider(contextWindowTokens: 2600, errors: [.contextWindowExceeded])
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+
+        _ = try await service.summarize(segments(count: 10, length: 100), locale: english)
+
+        // One failed part of 1,000 characters, then two parts of up to 600 and the final summary.
+        #expect(provider.requests.count == 4)
+    }
+
+    @Test func asksNothingWhileTheModelIsStillLoading() async {
+        let provider = RecordingLanguageModelProvider(contextWindowTokens: 0)
+        await #expect(throws: AIError.self) {
+            try await SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+                .summarize(segments(count: 3, length: 10), locale: english)
+        }
+        #expect(provider.requests.isEmpty)
+    }
+
+    @Test func triesAnUnreadableAnswerOnceMore() async throws {
+        let provider = RecordingLanguageModelProvider(errors: [.invalidOutput])
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+        _ = try await service.summarize(segments(count: 1, length: 10), locale: english)
+        #expect(provider.requests.count == 3)
+
+        let broken = RecordingLanguageModelProvider(errors: [.invalidOutput, .invalidOutput])
+        await #expect(throws: AIError.self) {
+            try await SummarizationService(provider: broken, estimator: oneCharacterPerToken)
+                .summarize(segments(count: 1, length: 10), locale: english)
+        }
+    }
+
+    @Test func leavesOutARefusedPartAndSaysSo() async throws {
+        let provider = RecordingLanguageModelProvider(contextWindowTokens: 1500, errors: [.contentBlocked])
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+        let summary = try await service.summarize(segments(count: 10, length: 50), locale: english)
+        #expect(summary.isPartial)
+    }
+
+    @Test func failsWhenEveryPartIsRefused() async {
+        let provider = RecordingLanguageModelProvider(errors: [.contentBlocked])
+        await #expect(throws: AIError.self) {
+            try await SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+                .summarize(segments(count: 1, length: 10), locale: english)
+        }
+    }
+
+    @Test func ordersPointsByWhenTheyWereSaid() async throws {
+        let transcript = [
+            TranscriptSegment(text: "Stomata open and carbon dioxide enters.", start: 10, end: 15),
+            TranscriptSegment(text: "Chlorophyll absorbs sunlight.", start: 300, end: 305),
+        ]
+        let provider = RecordingLanguageModelProvider(briefSummary: BriefSummary(title: "T", oneLineSummary: "S", keyPoints: [
+            SummaryPoint(title: "Chlorophyll", detail: "Absorbs sunlight."),
+            SummaryPoint(title: "Stomata", detail: "Carbon dioxide enters."),
+        ]))
+        let summary = try await SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+            .summarize(transcript, locale: english)
+        #expect(summary.points.map(\.title) == ["Stomata", "Chlorophyll"])
+        #expect(summary.points.map(\.start) == [10, 300])
+    }
+
     @Test func throwsForEmptyTranscript() async {
         let provider = RecordingLanguageModelProvider()
         let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
@@ -105,9 +184,9 @@ struct SummarizationServiceTests {
 
         let summary = try await service.summarize(transcript, locale: english)
 
-        print("[fm] \(summary.title) — \(summary.oneLineSummary)")
-        summary.keyPoints.forEach { print("[fm] - \($0)") }
+        print("[fm] \(summary.title) — \(summary.sentence)")
+        summary.points.forEach { print("[fm] - \($0.title): \($0.detail)") }
         #expect(!summary.title.isEmpty)
-        #expect(!summary.keyPoints.isEmpty)
+        #expect(!summary.points.isEmpty)
     }
 }

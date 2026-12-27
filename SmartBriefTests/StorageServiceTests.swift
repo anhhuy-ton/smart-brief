@@ -20,7 +20,7 @@ struct StorageServiceTests {
     init() throws {
         environment = try ImportTestEnvironment()
         dependencies = environment.dependencies(transcriber)
-        importJob = ImportJob(service: dependencies.importService, transcriber: transcriber)
+        importJob = environment.importJob(transcriber)
         model = StorageViewModel(
             storage: dependencies.storage,
             importService: dependencies.importService,
@@ -90,14 +90,14 @@ struct StorageServiceTests {
         try write(10_000, to: "Caches/compiled/model.bin")
         await dependencies.recorder.start(locale: Locale(identifier: "vi"))
         #expect(model.isModelInUse)
-        await model.deleteModels()
+        await model.deleteModel(ScriptedSpeechTranscriber.model)
         await model.clearTemporaryFiles()
         #expect(transcriber.removals.withLock { $0 } == 0)
         #expect(await dependencies.storage.usage().temporary > 0)
 
         _ = await dependencies.recorder.finish()
         #expect(!model.isModelInUse)
-        await model.deleteModels()
+        await model.deleteModel(ScriptedSpeechTranscriber.model)
         #expect(transcriber.removals.withLock { $0 } == 1)
     }
 
@@ -108,22 +108,51 @@ struct StorageServiceTests {
         #expect(!model.isModelInUse)
     }
 
-    @Test func whisperModelsAreDeletedAndForgotten() async throws {
+    @Test func whisperListsItsModelFirstAndDeletesOneAtATime() async throws {
         let suite = "StorageServiceTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let models = environment.workDirectory.appending(path: "Models", directoryHint: .isDirectory)
-        try write(10_000, to: "Models/tiny/weights.bin")
-        defaults.set("tiny", forKey: "whisperkit.folder.tiny")
-        let whisper = WhisperKitTranscriber(modelName: "tiny", modelsDirectory: models, defaults: defaults)
+        let directory = environment.workDirectory.appending(path: "Models", directoryHint: .isDirectory)
+        let downloads = "models/argmaxinc/whisperkit-coreml"
+        let turbo = "openai_whisper-large-v3-v20240930"
+        let whisper = WhisperKitTranscriber(modelName: turbo, modelsDirectory: directory, defaults: defaults)
         let vietnamese = Locale(identifier: "vi")
+        #expect(await whisper.models().map(\.state) == [.notDownloaded])
+
+        try write(50_000, to: "Models/\(downloads)/\(turbo)/weights.bin")
+        try write(10_000, to: "Models/\(downloads)/openai_whisper-base.en/weights.bin")
+        try write(10, to: "Models/\(downloads)/.cache/huggingface/download/\(turbo)/weights.bin.metadata")
+        #expect(await whisper.models().map(\.state) == [.incomplete, .unused])
+
+        defaults.set("\(downloads)/\(turbo)", forKey: "whisperkit.folder.\(turbo)")
+        let models = await whisper.models()
+        #expect(models.map(\.name) == ["Whisper Large v3 Turbo", "Whisper Base"])
+        #expect(models.map(\.state) == [.active, .unused])
+        #expect(models.map(\.isEnglishOnly) == [false, true])
+        #expect(models.allSatisfy { $0.downloadedAt != nil })
+        let sizes = await dependencies.storage.usage(of: models).modelSizes
+        #expect((50_000...60_000).contains(try #require(sizes[turbo])))
+
+        try await whisper.removeModel(models[1])
         #expect(await whisper.availability(for: vietnamese) == .available)
+        #expect(await whisper.models().count == 1)
 
-        try await whisper.removeDownloadedModels()
-
+        try await whisper.removeModel(models[0])
         #expect(await whisper.availability(for: vietnamese) == .needsDownload)
-        #expect(!FileManager.default.fileExists(atPath: models.path))
-        try await whisper.removeDownloadedModels()
+        #expect(await whisper.models().map(\.state) == [.notDownloaded])
+        let notes = directory.appending(path: "\(downloads)/.cache/huggingface/download/\(turbo)")
+        #expect(!FileManager.default.fileExists(atPath: notes.path))
+    }
+
+    @Test(arguments: [
+        ("openai_whisper-tiny", "Whisper Tiny"),
+        ("openai_whisper-small.en", "Whisper Small"),
+        ("openai_whisper-large-v3-v20240930_626MB", "Whisper Large v3 Turbo"),
+        ("openai_whisper-large-v3_turbo", "Whisper Large v3 Turbo"),
+        ("openai_whisper-large-v2", "Whisper Large v2"),
+    ])
+    func whisperModelsGetReadableNames(id: String, name: String) {
+        #expect(WhisperModelName.readable(id) == name)
     }
 
     private func importedBrief() async throws -> Brief {

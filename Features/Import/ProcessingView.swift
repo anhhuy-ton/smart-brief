@@ -3,8 +3,7 @@
 //  SmartBrief
 //
 //  "Preparing a brief": the steps of the running import, with cancel,
-//  try again and close. Follows the Processing mockup; the Summarize step
-//  comes in Phase 2.
+//  try again and close.
 //
 
 import AtlasDesign
@@ -49,6 +48,11 @@ struct ProcessingView: View {
                             .monospacedDigit()
                     }
                 }
+                ProcessingStageRow(title: "Pick the key points", status: stages.summarize) {
+                    if case .summarizing(let fraction) = job.state {
+                        fractionBar(fraction)
+                    }
+                }
             } header: {
                 Text("Preparing your brief")
             } footer: {
@@ -65,7 +69,7 @@ struct ProcessingView: View {
         switch job.state {
         case .failed(let failure, _, _):
             bannerSection(ADBanner("\(failure.message)", title: "Import stopped", tone: .destructive, systemImage: "exclamationmark.triangle.fill"))
-        case .downloadingModel, .extracting, .transcribing:
+        case .downloadingModel, .extracting, .transcribing, .summarizing:
             bannerSection(ADBanner("Keep SmartBrief open. The import stops if the app goes to the background.", tone: .info, systemImage: "iphone"))
         case .idle, .finished:
             EmptyView()

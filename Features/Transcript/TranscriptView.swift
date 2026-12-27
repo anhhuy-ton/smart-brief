@@ -10,10 +10,14 @@ import SwiftUI
 struct TranscriptView: View {
     @Query private var briefs: [Brief]
     @ObservedObject var importJob: ImportJob
+    private let player: AudioPlayer
+    private let start: TimeInterval?
     let onRetry: () -> Void
 
-    init(briefID: UUID, importJob: ImportJob, onRetry: @escaping () -> Void) {
+    init(briefID: UUID, start: TimeInterval?, player: AudioPlayer, importJob: ImportJob, onRetry: @escaping () -> Void) {
         _briefs = Query(filter: #Predicate<Brief> { $0.id == briefID })
+        self.start = start
+        self.player = player
         self.importJob = importJob
         self.onRetry = onRetry
     }
@@ -46,10 +50,10 @@ struct TranscriptView: View {
                 message: "The transcript appears here once it is ready."
             )
         } else {
-            List(brief.orderedSegments) { segment in
-                TranscriptSegmentRow(segment: segment)
-            }
-            .listStyle(.plain)
+            TranscriptList(segments: brief.orderedSegments, start: start, player: player)
+                .safeAreaInset(edge: .bottom, spacing: 0) { AudioPlayerBar(player: player) }
+                .task(id: brief.audioFileName) { player.load(brief.audioFileName, title: brief.title, at: start ?? 0) }
+                .onDisappear { player.stop() }
         }
     }
 }

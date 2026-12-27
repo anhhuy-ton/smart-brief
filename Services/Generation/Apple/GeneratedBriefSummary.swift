@@ -9,12 +9,12 @@ import FoundationModels
 
 @Generable
 nonisolated struct GeneratedBriefSummary {
-    @Guide(description: "A short, specific title, at most 8 words")
+    @Guide(description: "The topic of the lecture, at most 6 words")
     var title: String
 
-    @Guide(description: "One sentence that says what the whole content is about")
+    @Guide(description: "The main message of the lecture in one plain sentence, at most 20 words")
     var oneLineSummary: String
 
-    @Guide(description: "The most important ideas of the whole content, in order", .count(5...8))
-    var keyPoints: [String]
+    @Guide(description: "The most important ideas of the lecture, in order, without repeats", .count(3...5))
+    var keyPoints: [GeneratedSummaryPoint]
 }

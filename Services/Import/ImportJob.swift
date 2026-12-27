@@ -2,7 +2,7 @@
 //  ImportJob.swift
 //  SmartBrief
 //
-//  Runs one import (or retry) at a time and publishes its progress.
+//  Runs one import, retry or summary at a time and publishes its progress.
 //  The coordinator owns it, so the work goes on while the user moves
 //  between screens.
 //
@@ -20,9 +20,11 @@ final class ImportJob: ObservableObject {
 
     private let service: ImportService
     private let transcriber: any SpeechTranscribing
+    private let summaries: SummaryService
     private var task: Task<Void, Never>?
 
-    init(service: ImportService, transcriber: any SpeechTranscribing) {
+    init(service: ImportService, transcriber: any SpeechTranscribing, summaries: SummaryService) {
+        self.summaries = summaries
         self.service = service
         self.transcriber = transcriber
     }
@@ -59,7 +61,7 @@ final class ImportJob: ObservableObject {
                         state = .transcribing(fraction: fraction, duration: created?.duration ?? 0)
                     }
                 )
-                state = .finished(briefID: brief.id)
+                await summarizeAndFinish(brief)
             } catch {
                 state = .failed(created?.failure ?? ImportFailure(error), step: step, briefID: created?.id)
             }
@@ -81,11 +83,20 @@ final class ImportJob: ObservableObject {
                 try await service.retry(brief) { fraction in
                     state = .transcribing(fraction: fraction, duration: brief.duration)
                 }
-                state = .finished(briefID: brief.id)
+                await summarizeAndFinish(brief)
             } catch {
                 state = .failed(brief.failure ?? ImportFailure(error), step: step, briefID: brief.id)
             }
         }
+    }
+
+    /// Makes only the summary again. Returns nil while other work is running.
+    @discardableResult
+    func summarize(_ brief: Brief) -> Task<Void, Never>? {
+        guard task == nil else { return nil }
+        details = ImportDetails(title: brief.title, source: brief.source, locale: brief.locale)
+        runningBriefID = brief.id
+        return run { [self] in await summarizeAndFinish(brief) }
     }
 
     func cancel() {
@@ -104,6 +115,13 @@ final class ImportJob: ObservableObject {
         guard task == nil else { return }
         state = .idle
         details = nil
+    }
+
+    /// The transcript is saved by now, so the job finishes even if the summary does not; the Brief says why.
+    private func summarizeAndFinish(_ brief: Brief) async {
+        state = .summarizing(fraction: 0)
+        await summaries.summarize(brief) { [weak self] in self?.state = .summarizing(fraction: $0) }
+        state = .finished(briefID: brief.id)
     }
 
     private func run(_ work: @escaping () async -> Void) -> Task<Void, Never> {

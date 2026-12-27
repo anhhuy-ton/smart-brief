@@ -10,6 +10,7 @@ enum ImportState: Equatable {
     case downloadingModel(Double)
     case extracting
     case transcribing(fraction: Double, duration: TimeInterval)
+    case summarizing(fraction: Double)
     case finished(briefID: UUID)
     /// `step` is where the import stopped, so the Processing screen marks the right row.
     case failed(ImportFailure, step: ImportStep, briefID: UUID?)

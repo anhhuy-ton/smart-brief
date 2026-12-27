@@ -21,6 +21,10 @@ final class Brief {
     var audioFileName: String?
     /// Raw value of `ImportFailure`, so the message is localized when shown, not when saved.
     var failureRaw: String?
+    /// A `LectureSummary` as JSON, so its shape can change without a database migration.
+    var summaryData: Data?
+    /// Raw value of `SummaryFailure`.
+    var summaryFailureRaw: String?
 
     @Relationship(deleteRule: .cascade, inverse: \BriefSegment.brief)
     var segments: [BriefSegment] = []
@@ -54,6 +58,16 @@ final class Brief {
         failureRaw.flatMap(ImportFailure.init(rawValue:))
     }
 
+    var summary: LectureSummary? {
+        get { summaryData.flatMap { try? JSONDecoder().decode(LectureSummary.self, from: $0) } }
+        set { summaryData = newValue.flatMap { try? JSONEncoder().encode($0) } }
+    }
+
+    var summaryFailure: SummaryFailure? {
+        get { summaryFailureRaw.flatMap(SummaryFailure.init(rawValue:)) }
+        set { summaryFailureRaw = newValue?.rawValue }
+    }
+
     var locale: Locale {
         Locale(identifier: localeIdentifier)
     }
@@ -83,6 +97,8 @@ final class Brief {
         }
         segments.removeAll()
         failureRaw = nil
+        summary = nil
+        summaryFailure = nil
         status = .importing
     }
 

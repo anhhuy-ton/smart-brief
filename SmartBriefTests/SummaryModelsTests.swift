@@ -21,13 +21,13 @@ struct GeneratedCopyDecodingTests {
         let copy = GeneratedBriefSummary(
             title: "Photosynthesis",
             oneLineSummary: "How plants make energy.",
-            keyPoints: ["Light becomes sugar"]
+            keyPoints: [GeneratedSummaryPoint(title: "Light becomes sugar", detail: "Chlorophyll does the work.")]
         )
         let decoded = try JSONDecoder().decode(BriefSummary.self, from: Data(copy.generatedContent.jsonString.utf8))
         #expect(decoded == BriefSummary(
             title: "Photosynthesis",
             oneLineSummary: "How plants make energy.",
-            keyPoints: ["Light becomes sugar"]
+            keyPoints: [SummaryPoint(title: "Light becomes sugar", detail: "Chlorophyll does the work.")]
         ))
     }
 
@@ -77,6 +77,6 @@ struct SummaryGenerationTests {
         print("[fm] \(summary.title) — \(summary.oneLineSummary)")
         #expect(!summary.title.isEmpty)
         #expect(!summary.oneLineSummary.isEmpty)
-        #expect((5...8).contains(summary.keyPoints.count))
+        #expect((3...5).contains(summary.keyPoints.count))
     }
 }

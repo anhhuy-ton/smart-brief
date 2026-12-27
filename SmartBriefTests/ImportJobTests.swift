@@ -18,8 +18,7 @@ struct ImportJobTests {
     }
 
     private func job(_ transcriber: ScriptedSpeechTranscriber = .sample) -> ImportJob {
-        let dependencies = environment.dependencies(transcriber)
-        return ImportJob(service: dependencies.importService, transcriber: dependencies.transcriber)
+        environment.importJob(transcriber)
     }
 
     /// Records every distinct state the job publishes.

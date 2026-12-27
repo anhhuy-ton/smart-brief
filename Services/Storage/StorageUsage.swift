@@ -12,6 +12,8 @@ nonisolated struct StorageUsage: Equatable, Sendable {
     var unfinishedRecordings: Int64 = 0
     var models: Int64 = 0
     var temporary: Int64 = 0
+    /// Size of each speech model, by its id.
+    var modelSizes: [String: Int64] = [:]
     /// Size of each file in the audio folder, by file name.
     var audioFiles: [String: Int64] = [:]
 

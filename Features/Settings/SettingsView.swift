@@ -9,6 +9,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var storage: StorageViewModel
     let onShowStorage: () -> Void
+    let onShowLicenses: () -> Void
 
     var body: some View {
         List {
@@ -28,6 +29,14 @@ struct SettingsView: View {
                     subtitle: "Your audio stays on this iPhone.",
                     systemImage: "lock.fill",
                     tileColor: .green
+                )
+                ADListRow(
+                    "Licenses",
+                    subtitle: "Open source software in SmartBrief",
+                    systemImage: "doc.text.fill",
+                    tileColor: .gray,
+                    accessory: .disclosure,
+                    action: onShowLicenses
                 )
                 ADListRow("Version", accessory: .value("\(Self.version)"))
             } header: {

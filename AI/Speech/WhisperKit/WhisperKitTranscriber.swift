@@ -97,7 +97,9 @@ actor WhisperKitTranscriber: SpeechTranscribing {
             withoutTimestamps: true
         )
         let results = try await pipeline.transcribe(audioArray: samples, decodeOptions: options)
-        return results.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = results.map(\.text).joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+        let duration = TimeInterval(samples.count) / TimeInterval(WhisperKit.sampleRate)
+        return MadeUpSpeech.isLikely(text, lasting: duration) ? "" : text
     }
 
     func unloadModel() async {
@@ -106,14 +108,47 @@ actor WhisperKitTranscriber: SpeechTranscribing {
         pipelineTask = nil
     }
 
-    func removeDownloadedModels() async throws {
+    func models() async -> [SpeechModel] {
+        let active = downloadedModelFolder()
+        let found = (try? FileManager.default.contentsOfDirectory(
+            at: downloadsDirectory, includingPropertiesForKeys: nil, options: .skipsHiddenFiles
+        )) ?? []
+        let activeID = active?.lastPathComponent ?? modelName
+        let others = found.filter { $0.lastPathComponent != activeID }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let partial = found.first { $0.lastPathComponent == activeID }
+
+        let state: SpeechModel.State = active != nil ? .active : partial != nil ? .incomplete : .notDownloaded
+        return [describe(activeID, state: state, folder: active ?? partial)]
+            + others.map { describe($0.lastPathComponent, state: .unused, folder: $0) }
+    }
+
+    func removeModel(_ model: SpeechModel) async throws {
         await acquirePipeline()
         defer { releasePipeline() }
-        pipelineTask = nil
-        if FileManager.default.fileExists(atPath: modelsDirectory.path) {
-            try FileManager.default.removeItem(at: modelsDirectory)
+        if model.state != .unused {
+            pipelineTask = nil
+            defaults.removeObject(forKey: storageKey)
         }
-        defaults.removeObject(forKey: storageKey)
+        // The downloader's notes on these files would otherwise outlive them.
+        try? FileManager.default.removeItem(at: downloadsDirectory.appending(path: ".cache/huggingface/download/\(model.id)"))
+        guard let folder = model.folder, FileManager.default.fileExists(atPath: folder.path) else { return }
+        try FileManager.default.removeItem(at: folder)
+    }
+
+    private func describe(_ id: String, state: SpeechModel.State, folder: URL?) -> SpeechModel {
+        SpeechModel(
+            id: id,
+            name: WhisperModelName.readable(id),
+            state: state,
+            isEnglishOnly: WhisperModelName.isEnglishOnly(id),
+            folder: folder,
+            downloadedAt: folder.flatMap { try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate }
+        )
+    }
+
+    /// Where WhisperKit keeps one folder for each model.
+    private var downloadsDirectory: URL {
+        modelsDirectory.appending(path: "models/argmaxinc/whisperkit-coreml", directoryHint: .isDirectory)
     }
 
     /// WhisperKit reports segments through one shared callback, so live text and a file must not run together.
@@ -177,7 +212,7 @@ actor WhisperKitTranscriber: SpeechTranscribing {
 
         let didStream = OSAllocatedUnfairLock(initialState: false)
         pipeline.segmentDiscoveryCallback = { segments in
-            for segment in segments.map(TranscriptSegment.init) where !segment.text.isEmpty {
+            for segment in segments.map(TranscriptSegment.init) where segment.isSpeech {
                 didStream.withLock { $0 = true }
                 yield(segment)
             }
@@ -194,7 +229,7 @@ actor WhisperKitTranscriber: SpeechTranscribing {
         results
             .flatMap(\.segments)
             .map(TranscriptSegment.init)
-            .filter { !$0.text.isEmpty }
+            .filter(\.isSpeech)
             .sorted { $0.start < $1.start }
             .forEach(yield)
     }
@@ -262,5 +297,9 @@ private nonisolated extension TranscriptSegment {
             start: TimeInterval(segment.start),
             end: TimeInterval(segment.end)
         )
+    }
+
+    var isSpeech: Bool {
+        !text.isEmpty && !MadeUpSpeech.isLikely(text, lasting: end - start)
     }
 }

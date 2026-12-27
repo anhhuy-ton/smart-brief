@@ -33,17 +33,29 @@ struct ImportTestEnvironment {
 
     var context: ModelContext { container.mainContext }
 
-    func dependencies(_ transcriber: ScriptedSpeechTranscriber = .sample) -> AppDependencies {
+    func dependencies(
+        _ transcriber: ScriptedSpeechTranscriber = .sample,
+        languageModel: any LanguageModelProviding = RecordingLanguageModelProvider()
+    ) -> AppDependencies {
         AppDependencies(
             container: container,
             extractor: extractor,
             transcriber: transcriber,
+            languageModel: languageModel,
             recordings: recordings,
             capture: capture,
             space: RecordingSpace { nil },
             modelsDirectory: workDirectory.appending(path: "Models"),
             cachesDirectory: workDirectory.appending(path: "Caches")
         )
+    }
+
+    func importJob(
+        _ transcriber: ScriptedSpeechTranscriber = .sample,
+        languageModel: any LanguageModelProviding = RecordingLanguageModelProvider()
+    ) -> ImportJob {
+        let dependencies = dependencies(transcriber, languageModel: languageModel)
+        return ImportJob(service: dependencies.importService, transcriber: transcriber, summaries: dependencies.summaries)
     }
 
     func recorder(freeBytes: @escaping @Sendable () -> Int64? = { nil }) -> RecordingController {

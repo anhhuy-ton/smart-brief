@@ -19,6 +19,7 @@ final class AppCoordinator: ADCoordinator {
 
     let importJob: ImportJob
     let recorder: RecordingController
+    let player: AudioPlayer
     let liveTranscript: LiveTranscript
     private let recordingActivity: RecordingActivity
     /// iOS may not run speech recognition while the phone is locked, so a recording stopped there waits for the app to open.
@@ -30,13 +31,18 @@ final class AppCoordinator: ADCoordinator {
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
         recorder = dependencies.recorder
+        player = AudioPlayer(audioDirectory: dependencies.importService.extractor.audioDirectory)
         liveTranscript = LiveTranscript(audio: dependencies.recorder.liveAudio, transcriber: dependencies.transcriber)
         recordingActivity = RecordingActivity(recorder: dependencies.recorder)
-        importJob = ImportJob(service: dependencies.importService, transcriber: dependencies.transcriber)
+        importJob = ImportJob(
+            service: dependencies.importService,
+            transcriber: dependencies.transcriber,
+            summaries: dependencies.summaries
+        )
         importJob.$state
             .sink { [weak self] state in
                 guard case .finished(let briefID) = state else { return }
-                self?.replaceProcessing(with: .transcript(briefID))
+                self?.replaceProcessing(with: .summary(briefID))
             }
             .store(in: &cancellables)
         StopRecordingIntent.stop = { [weak self] in await self?.stopRecording().value }
@@ -73,9 +79,19 @@ final class AppCoordinator: ADCoordinator {
     @ViewBuilder
     func destination(for route: AppRoute) -> some View {
         switch route {
-        case .transcript(let id):
+        case .summary(let id):
+            SummaryView(
+                briefID: id,
+                importJob: importJob,
+                onSummarize: { [weak self] in self?.summarize(id) },
+                onShowTranscript: { [weak self] start in self?.push(.transcript(id, start: start)) }
+            )
+            .toolbarVisibility(.hidden, for: .tabBar)
+        case .transcript(let id, let start):
             TranscriptView(
                 briefID: id,
+                start: start,
+                player: player,
                 importJob: importJob,
                 onRetry: { [weak self] in self?.retry(id) }
             )
@@ -103,8 +119,15 @@ final class AppCoordinator: ADCoordinator {
         }
     }
 
+    /// A Brief opens on its summary. One that failed has only its transcript screen, which explains and retries.
     func showBrief(_ id: UUID) {
-        push(.transcript(id))
+        push(brief(withID: id)?.status == .ready ? .summary(id) : .transcript(id))
+    }
+
+    func summarize(_ briefID: UUID) {
+        guard let brief = brief(withID: briefID) else { return }
+        importJob.reset()
+        importJob.summarize(brief)
     }
 
     func showImport() {
@@ -123,6 +146,7 @@ final class AppCoordinator: ADCoordinator {
     @discardableResult
     func startRecording(continuing recording: UnfinishedRecording? = nil) -> Task<Void, Never> {
         importJob.cancel()
+        player.stop()
         present(.fullScreenCover(.recording))
         return Task { await recorder.start(locale: SpeechLanguage.lastRecorded.locale, continuing: recording) }
     }
@@ -203,7 +227,12 @@ final class AppCoordinator: ADCoordinator {
     private func performDelete(_ id: UUID) {
         guard let brief = brief(withID: id) else { return }
         try? dependencies.importService.delete(brief)
-        path.removeAll { $0 == .transcript(id) }
+        path.removeAll { route in
+            switch route {
+            case .summary(id), .transcript(id, _): true
+            default: false
+            }
+        }
     }
 
     private func replaceProcessing(with route: AppRoute) {

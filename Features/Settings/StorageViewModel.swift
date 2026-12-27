@@ -10,6 +10,7 @@ import Foundation
 final class StorageViewModel: ObservableObject {
     /// Nil until measured for the first time.
     @Published private(set) var usage: StorageUsage?
+    @Published private(set) var models: [SpeechModel] = []
     @Published private(set) var freeBytes: Int64?
     @Published private(set) var isDeleting = false
     /// A recording or an import needs the model, so it cannot be deleted now.
@@ -40,7 +41,9 @@ final class StorageViewModel: ObservableObject {
 
     func measure() async {
         freeBytes = space.freeBytes()
-        usage = await storage.usage()
+        let models = await transcriber.models()
+        self.models = models
+        usage = await storage.usage(of: models)
     }
 
     /// Keeps the Briefs and their transcripts.
@@ -48,9 +51,9 @@ final class StorageViewModel: ObservableObject {
         await delete { for brief in briefs { try importService.deleteAudio(of: brief) } }
     }
 
-    func deleteModels() async {
+    func deleteModel(_ model: SpeechModel) async {
         guard !isModelInUse else { return }
-        await delete { try await transcriber.removeDownloadedModels() }
+        await delete { try await transcriber.removeModel(model) }
     }
 
     func clearTemporaryFiles() async {

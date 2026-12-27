@@ -12,6 +12,9 @@ import SwiftUI
 enum SettingsRoute: Hashable {
     case storage
     case audioFiles
+    case speechModels
+    case licenses
+    case license(SoftwareLicense)
 }
 
 @MainActor
@@ -33,16 +36,30 @@ final class SettingsCoordinator: ADCoordinator {
     }
 
     func rootView() -> some View {
-        SettingsView(storage: storage) { [weak self] in self?.push(.storage) }
+        SettingsView(
+            storage: storage,
+            onShowStorage: { [weak self] in self?.push(.storage) },
+            onShowLicenses: { [weak self] in self?.push(.licenses) }
+        )
     }
 
     @ViewBuilder
     func destination(for route: SettingsRoute) -> some View {
         switch route {
         case .storage:
-            StorageView(model: storage) { [weak self] in self?.push(.audioFiles) }
+            StorageView(
+                model: storage,
+                onShowAudio: { [weak self] in self?.push(.audioFiles) },
+                onShowModels: { [weak self] in self?.push(.speechModels) }
+            )
         case .audioFiles:
             AudioFilesView(model: storage)
+        case .speechModels:
+            SpeechModelsView(model: storage)
+        case .licenses:
+            LicensesView { [weak self] in self?.push(.license($0)) }
+        case .license(let license):
+            LicenseTextView(license: license)
         }
     }
 }

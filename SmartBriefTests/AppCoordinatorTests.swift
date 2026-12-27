@@ -26,7 +26,7 @@ struct AppCoordinatorTests {
         #expect(coordinator.presentation == nil)
     }
 
-    @Test func showBriefPushesItsTranscript() {
+    @Test func showBriefOpensTheTranscriptWhenThereIsNothingToSummarize() {
         let coordinator = coordinator()
         let id = UUID()
         coordinator.showBrief(id)
@@ -52,13 +52,13 @@ struct AppCoordinatorTests {
         try await environment.waitUntil { !coordinator.importJob.isRunning }
     }
 
-    @Test func finishedImportReplacesProgressWithTheTranscript() async throws {
+    @Test func finishedImportReplacesProgressWithTheSummary() async throws {
         let coordinator = coordinator()
         coordinator.startImport(try environment.clipRequest())
         try await environment.waitUntil { !coordinator.importJob.isRunning }
 
         let brief = try #require(try environment.briefs().first)
-        #expect(coordinator.path == [.transcript(brief.id)])
+        #expect(coordinator.path == [.summary(brief.id)])
     }
 
     @Test func failedImportStaysOnProgressUntilClosed() async throws {
@@ -73,9 +73,9 @@ struct AppCoordinatorTests {
         #expect(coordinator.importJob.state == .idle)
     }
 
-    @Test func retryFromTranscriptShowsProgressThenTheTranscriptAgain() async throws {
+    @Test func retryFromTranscriptShowsProgressThenTheSummary() async throws {
         let failing = ScriptedSpeechTranscriber(segments: [], ending: .fail(.engineFailure(message: "boom")))
-        await ImportJob(service: environment.dependencies(failing).importService, transcriber: failing)
+        await environment.importJob(failing)
             .start(try environment.clipRequest())?.value
         let brief = try #require(try environment.briefs().first)
 
@@ -84,16 +84,18 @@ struct AppCoordinatorTests {
         coordinator.retry(brief.id)
         #expect(coordinator.path == [.processing])
         try await environment.waitUntil { !coordinator.importJob.isRunning }
-        #expect(coordinator.path == [.transcript(brief.id)])
+        #expect(coordinator.path == [.summary(brief.id)])
         #expect(brief.status == .ready)
     }
 
     @Test func deleteBriefRemovesItAndLeavesItsTranscript() async throws {
-        await ImportJob(service: environment.dependencies().importService, transcriber: ScriptedSpeechTranscriber.sample)
+        await environment.importJob()
             .start(try environment.clipRequest())?.value
         let brief = try #require(try environment.briefs().first)
         let coordinator = coordinator()
         coordinator.showBrief(brief.id)
+        coordinator.push(.transcript(brief.id, start: 12))
+        #expect(coordinator.path == [.summary(brief.id), .transcript(brief.id, start: 12)])
 
         coordinator.deleteBrief(brief.id)
 

@@ -78,7 +78,7 @@ Built on 2026-12-26 and tried in the simulator:
 - Live text only while the record screen is open. It stops when the phone locks, never downloads a model, skips silence, and rests at least as long as it works. The final transcript is always made from the saved audio.
 - Live Activity and Dynamic Island (`RecordingWidget` target, code shared with the app in `Shared/`): time, state and a stop button. If the app dies, the clock stops within a minute and the card then asks the student to open the app.
 - Stopping from the Lock Screen saves at once. Transcription starts when the app is opened, until week 1's locked-phone test says otherwise.
-- Settings tab with storage: delete audio but keep the transcript, delete the speech model, clear temporary files. Audio is only offered for deletion once its transcript is ready.
+- Settings tab with storage: delete audio but keep the transcript, see and delete each speech model, clear temporary files. Audio is only offered for deletion once its transcript is ready.
 
 Still to test on a real iPhone: haptics, live text speed and heat, the stop button behind Face ID, and how fast temporary files grow. In the simulator Core ML kept an old 1.5 GB copy of the model after app reinstalls, 8.4 GB in all; clearing them left one 1.5 GB copy. If app updates do the same on iPhone, clear old copies automatically.
 
@@ -96,12 +96,19 @@ Still to test on a real iPhone: haptics, live text speed and heat, the stop butt
 
 **Done when:** a real lecture goes from the stop button to a saved summary, and a failed step can be retried on its own.
 
+**Status (2026-12-27):** built. A 10-minute Vietnamese lecture went from file to saved summary in the iOS 27.3 simulator. Not tried yet: a real iPhone, and leaving the app while it summarizes.
+
+- `KeyPointLocator` finds the time of a point by comparing its words with the transcript. No clear match means no time.
+- On a Mac (M4 Pro) the model needs 6–13 s for a 10-minute lecture and about 28 s for a 60-minute one.
+- Whisper reports full confidence for the lines it makes up, so `MadeUpSpeech` drops known phrases that are spread over a long silence.
+- The model does not work in the iOS 26.5 simulator on macOS 27.3. Use the iOS 27.3 simulator to test summaries, and expect errors in the first minute after it starts.
+
 ### Week 4 (18 – 24 Jan) — One-minute summary screen
 
-- Summary is the first screen of a finished Brief: the one-sentence summary, then key point cards that appear one by one. The transcript is one tap away.
-- `Player` service: tap a key point or a transcript line to play the audio from there.
-- Share the summary as text or Markdown.
-- Read the summaries of at least 3 real lectures (English and Vietnamese) and tune the prompts.
+- Done in week 3: Summary is the first screen of a finished Brief: the one-sentence summary, then key point cards that appear one by one. The transcript is one tap away, and tapping a point opens it there.
+- Done on 2026-12-27: `AudioPlayer`. Tap a transcript line to play it; a key point opens the transcript with the player waiting at that time. If the audio was deleted, the player says so. It also has controls for the Lock Screen, Control Center and headphones; the simulator does not show them, so try them on a real iPhone.
+- Done in week 3: share the summary as text or Markdown.
+- Read the summaries of at least 3 real lectures (English and Vietnamese) and tune the prompts. Known problem: the points of the 10-minute Vietnamese lecture all come from minutes 4–9.
 
 **Done when:** a summary can be read in about a minute and every key point plays the matching part of the lecture.
 
