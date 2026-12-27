@@ -47,6 +47,21 @@ struct FoundationModelsProviderTests {
         }
     }
 
+    @available(iOS 27.0, macOS 27.0, *)
+    @Test func mapsErrorsFromIOS27() {
+        let errors: [(any Error, AIError)] = [
+            (LanguageModelError.contextSizeExceeded(.init(contextSize: 1, tokenCount: 2, debugDescription: "")), .contextWindowExceeded),
+            (LanguageModelError.guardrailViolation(.init(debugDescription: "")), .contentBlocked),
+            (LanguageModelError.refusal(.init(explanation: "", debugDescription: "")), .contentBlocked),
+            (LanguageModelError.unsupportedLanguageOrLocale(.init(languageCode: .thai, debugDescription: "")), .unsupportedLocale),
+            (SystemLanguageModel.Error.assetsUnavailable(.init(debugDescription: "")), .unavailable(reason: .modelNotReady)),
+            (GeneratedContent.ParsingError(rawContent: "", debugDescription: ""), .invalidOutput),
+        ]
+        for (error, expected) in errors {
+            #expect(String(describing: FoundationModelsProvider.aiError(from: error)) == String(describing: expected))
+        }
+    }
+
     @Test func mapsUnknownErrorToEngineFailure() {
         let error = FoundationModelsProvider.aiError(from: URLError(.badURL))
         guard case .engineFailure = error else {

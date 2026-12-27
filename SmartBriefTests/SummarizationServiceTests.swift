@@ -99,10 +99,25 @@ struct SummarizationServiceTests {
         let provider = RecordingLanguageModelProvider(contextWindowTokens: 2600, errors: [.contextWindowExceeded])
         let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
 
-        _ = try await service.summarize(segments(count: 10, length: 100), locale: english)
+        _ = try await service.summarize(segments(count: 24, length: 500), locale: english)
 
-        // One failed part of 1,000 characters, then two parts of up to 600 and the final summary.
-        #expect(provider.requests.count == 4)
+        // One failed part of 1,000 characters, then 24 parts of 500 and the final summary.
+        #expect(provider.requests.count == 26)
+    }
+
+    @Test func splitsALectureThatWouldFitInOnePart() async throws {
+        let provider = RecordingLanguageModelProvider(contextWindowTokens: 8000)
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+        _ = try await service.summarize(segments(count: 20, length: 100), locale: english)
+        // Four even parts and the final summary.
+        #expect(provider.requests.count == 5)
+    }
+
+    @Test func keepsTheNumberOfPartsDownInALongLecture() async throws {
+        let provider = RecordingLanguageModelProvider(contextWindowTokens: 8000)
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+        _ = try await service.summarize(segments(count: 400, length: 100), locale: english)
+        #expect(provider.requests.count == 9)
     }
 
     @Test func asksNothingWhileTheModelIsStillLoading() async {
@@ -127,8 +142,16 @@ struct SummarizationServiceTests {
         }
     }
 
-    @Test func leavesOutARefusedPartAndSaysSo() async throws {
+    @Test func triesARefusedPartAgainInHalves() async throws {
         let provider = RecordingLanguageModelProvider(contextWindowTokens: 1500, errors: [.contentBlocked])
+        let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
+        let summary = try await service.summarize(segments(count: 10, length: 50), locale: english)
+        #expect(provider.requests.count == 8)
+        #expect(!summary.isPartial)
+    }
+
+    @Test func leavesOutARefusedHalfAndSaysSo() async throws {
+        let provider = RecordingLanguageModelProvider(contextWindowTokens: 1500, errors: [.contentBlocked, .contentBlocked])
         let service = SummarizationService(provider: provider, estimator: oneCharacterPerToken)
         let summary = try await service.summarize(segments(count: 10, length: 50), locale: english)
         #expect(summary.isPartial)

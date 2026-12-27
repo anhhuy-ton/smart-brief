@@ -78,6 +78,10 @@ nonisolated struct FoundationModelsProvider: LanguageModelProviding {
         if let aiError = error as? AIError {
             return aiError
         }
+        if #available(iOS 27.0, macOS 27.0, *), let aiError = currentError(from: error) {
+            return aiError
+        }
+        // iOS 26 reports everything as a GenerationError.
         guard let generationError = error as? LanguageModelSession.GenerationError else {
             return .engineFailure(message: error.localizedDescription)
         }
@@ -94,6 +98,25 @@ nonisolated struct FoundationModelsProvider: LanguageModelProviding {
             return .unavailable(reason: .modelNotReady)
         default:
             return .engineFailure(message: generationError.localizedDescription)
+        }
+    }
+    
+    /// iOS 27 replaced GenerationError with several smaller error types.
+    @available(iOS 27.0, macOS 27.0, *)
+    private static func currentError(from error: Error) -> AIError? {
+        switch error {
+        case LanguageModelError.contextSizeExceeded:
+            return .contextWindowExceeded
+        case LanguageModelError.guardrailViolation, LanguageModelError.refusal:
+            return .contentBlocked
+        case LanguageModelError.unsupportedLanguageOrLocale:
+            return .unsupportedLocale
+        case SystemLanguageModel.Error.assetsUnavailable:
+            return .unavailable(reason: .modelNotReady)
+        case is GeneratedContent.ParsingError:
+            return .invalidOutput
+        default:
+            return nil
         }
     }
     

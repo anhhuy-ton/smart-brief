@@ -10,6 +10,9 @@ import Foundation
 nonisolated struct SummarizationService: Sendable {
     /// Below this a part is too short to be worth summarizing.
     private static let smallestBudget = 500
+    /// The model notes only a few ideas per part, so one long part loses the start and end of the lecture.
+    /// More parts than this only make the student wait longer.
+    private static let mostParts = 8
 
     let provider: any LanguageModelProviding
     let estimator: any TokenEstimating
@@ -25,7 +28,7 @@ nonisolated struct SummarizationService: Sendable {
         // The system reports no room at all while the model is still loading after a restart.
         guard provider.capabilities.contextWindowTokens > 0 else { throw AIError.unavailable(reason: .modelNotReady) }
 
-        var budget = ChunkBudget.tokens(for: provider.capabilities)
+        var budget = min(evenBudget(for: segments), ChunkBudget.tokens(for: provider.capabilities))
         while true {
             do {
                 return try await summarize(segments, locale: locale, budget: budget, onProgress: onProgress)
@@ -34,6 +37,14 @@ nonisolated struct SummarizationService: Sendable {
                 budget /= 2
             }
         }
+    }
+
+    /// Splits the lecture into parts of about the same length, so the last one is not a leftover without context.
+    private func evenBudget(for segments: [TranscriptSegment]) -> Int {
+        let tokens = segments.reduce(0) { $0 + estimator.estimatedTokens(in: $1.text) }
+        let parts = min(max(tokens / Self.smallestBudget, 1), Self.mostParts)
+        // Parts end between segments, so each needs a little spare room.
+        return tokens / parts * 11 / 10 + 1
     }
 
     private func summarize(
@@ -47,15 +58,13 @@ nonisolated struct SummarizationService: Sendable {
         var notes: [ChunkSummary] = []
         var timedNotes: [TranscriptSegment] = []
 
+        var isPartial = false
         for chunk in chunks {
-            try Task.checkCancellation()
-            do {
-                let note = try await generate(Prompts.chunkSummary(chunk, locale: locale), as: ChunkSummary.self)
-                notes.append(note)
-                timedNotes += Self.timed(note, in: segments.filter { $0.start >= chunk.start && $0.start < chunk.end })
-            } catch AIError.contentBlocked {
-                // One sensitive passage must not cost the student the whole summary.
-            }
+            let spoken = segments.filter { $0.start >= chunk.start && $0.start < chunk.end }
+            let (found, isComplete) = try await self.notes(for: chunk, spoken: spoken, budget: budget, locale: locale)
+            notes += found
+            timedNotes += found.flatMap { Self.timed($0, in: spoken) }
+            isPartial = isPartial || !isComplete
             await onProgress(Double(chunk.index + 1) / steps)
         }
         guard !notes.isEmpty else { throw AIError.contentBlocked }
@@ -75,8 +84,34 @@ nonisolated struct SummarizationService: Sendable {
             title: result.title,
             sentence: result.oneLineSummary,
             points: Self.inLectureOrder(points),
-            isPartial: notes.count < chunks.count
+            isPartial: isPartial
         )
+    }
+
+    /// One sensitive passage must not cost the student the summary, so a refused part is tried again in halves.
+    private func notes(
+        for chunk: TranscriptChunk,
+        spoken: [TranscriptSegment],
+        budget: Int,
+        locale: Locale
+    ) async throws -> (notes: [ChunkSummary], isComplete: Bool) {
+        func note(_ chunk: TranscriptChunk) async throws -> ChunkSummary? {
+            try Task.checkCancellation()
+            do {
+                return try await generate(Prompts.chunkSummary(chunk, locale: locale), as: ChunkSummary.self)
+            } catch AIError.contentBlocked {
+                return nil
+            }
+        }
+
+        if let whole = try await note(chunk) { return ([whole], true) }
+        let halves = TranscriptChunker(tokenBudget: budget / 2 + 1, estimator: estimator).chunks(from: spoken)
+        guard halves.count > 1 else { return ([], false) }
+        var notes: [ChunkSummary] = []
+        for half in halves {
+            if let found = try await note(half) { notes.append(found) }
+        }
+        return (notes, notes.count == halves.count)
     }
 
     private static func timed(_ note: ChunkSummary, in segments: [TranscriptSegment]) -> [TranscriptSegment] {

@@ -56,7 +56,7 @@ struct SummaryServiceTests {
     @Test func aFailedNewSummaryKeepsTheOldOne() async throws {
         let (brief, _) = try await importedBrief(RecordingLanguageModelProvider())
         let old = brief.summary
-        await environment.importJob(languageModel: RecordingLanguageModelProvider(errors: [.contentBlocked])).summarize(brief)?.value
+        await environment.importJob(languageModel: RecordingLanguageModelProvider(errors: Array(repeating: .contentBlocked, count: 10))).summarize(brief)?.value
         #expect(brief.summary == old)
         #expect(brief.summaryFailure == .blocked)
     }

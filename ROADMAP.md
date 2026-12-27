@@ -99,7 +99,7 @@ Still to test on a real iPhone: haptics, live text speed and heat, the stop butt
 **Status (2026-12-27):** built. A 10-minute Vietnamese lecture went from file to saved summary in the iOS 27.3 simulator. Not tried yet: a real iPhone, and leaving the app while it summarizes.
 
 - `KeyPointLocator` finds the time of a point by comparing its words with the transcript. No clear match means no time.
-- On a Mac (M4 Pro) the model needs 6–13 s for a 10-minute lecture and about 28 s for a 60-minute one.
+- On a Mac (M4 Pro) the model needs 15–20 s for a 10-minute lecture and about 40 s for a 60-minute one.
 - Whisper reports full confidence for the lines it makes up, so `MadeUpSpeech` drops known phrases that are spread over a long silence.
 - The model does not work in the iOS 26.5 simulator on macOS 27.3. Use the iOS 27.3 simulator to test summaries, and expect errors in the first minute after it starts.
 
@@ -108,7 +108,7 @@ Still to test on a real iPhone: haptics, live text speed and heat, the stop butt
 - Done in week 3: Summary is the first screen of a finished Brief: the one-sentence summary, then key point cards that appear one by one. The transcript is one tap away, and tapping a point opens it there.
 - Done on 2026-12-27: `AudioPlayer`. Tap a transcript line to play it; a key point opens the transcript with the player waiting at that time. If the audio was deleted, the player says so. It also has controls for the Lock Screen, Control Center and headphones; the simulator does not show them, so try them on a real iPhone.
 - Done in week 3: share the summary as text or Markdown.
-- Read the summaries of at least 3 real lectures (English and Vietnamese) and tune the prompts. Known problem: the points of the 10-minute Vietnamese lecture all come from minutes 4–9.
+- Read the summaries of at least 3 real lectures (English and Vietnamese) and tune the prompts. Done on 2026-12-27 for the two test lectures: the lecture is split into up to 8 even parts, so the points cover all of it, and a refused part is tried again in halves. Still needed: real lectures of the student's own.
 
 **Done when:** a summary can be read in about a minute and every key point plays the matching part of the lecture.
 
