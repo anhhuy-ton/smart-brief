@@ -167,7 +167,7 @@ struct ImportServiceTests {
             try await service.importMedia(at: clip, title: "Quang hợp", source: .file, locale: Locale(identifier: "vi"))
         }
 
-        let deadline = ContinuousClock.now + .seconds(5)
+        let deadline = ContinuousClock.now + .seconds(30)
         while try context.fetchCount(FetchDescriptor<BriefSegment>()) == 0, ContinuousClock.now < deadline {
             try await Task.sleep(for: .milliseconds(10))
         }

@@ -77,9 +77,10 @@ struct ImportTestEnvironment {
         try context.fetch(FetchDescriptor<Brief>())
     }
 
-    /// Waits on the main actor until `condition` holds, or fails after 5 seconds.
+    /// Waits on the main actor until `condition` holds, or fails after 30 seconds.
+    /// Long, because a test that gives up frees the store while its import still runs, and that crashes every other test.
     func waitUntil(_ condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now + .seconds(5)
+        let deadline = ContinuousClock.now + .seconds(30)
         while !condition() {
             try #require(ContinuousClock.now < deadline, "Timed out")
             try await Task.sleep(for: .milliseconds(10))

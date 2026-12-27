@@ -43,6 +43,7 @@ jobs:
             -resultBundlePath build/tests.xcresult \
             -onlyUsePackageVersionsFromResolvedFile \
             -skipMacroValidation \
+            -parallel-testing-enabled NO \
             -only-testing:SmartBriefTests \
             -skip-testing:SmartBriefTests/WhisperSmokeTests \
             -skip-testing:SmartBriefTests/Phase0SpikeTests
