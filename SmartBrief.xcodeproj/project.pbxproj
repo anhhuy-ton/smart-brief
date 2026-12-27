@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		962C256430C1BC7300689071 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 962C256330C1BC7300689071 /* WhisperKit */; };
 		962C25A230C1C00000689071 /* AtlasDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 962C25A130C1C00000689071 /* AtlasDesign */; };
+		962C25A330C1C00000689071 /* AtlasDesign in Frameworks */ = {isa = PBXBuildFile; productRef = 962C25A430C1C00000689071 /* AtlasDesign */; };
 		962C25B030C1D00000689071 /* RecordingWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 962C25B130C1D00000689071 /* RecordingWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -143,6 +144,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				962C25A330C1C00000689071 /* AtlasDesign in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,6 +279,9 @@
 				962C25B630C1D00000689071 /* RecordingWidget */,
 			);
 			name = RecordingWidget;
+			packageProductDependencies = (
+				962C25A430C1C00000689071 /* AtlasDesign */,
+			);
 			productName = RecordingWidget;
 			productReference = 962C25B130C1D00000689071 /* RecordingWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -811,7 +816,7 @@
 			repositoryURL = "https://github.com/anhhuy-ton/atlas-design";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 3.0.0;
+				minimumVersion = 3.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -823,6 +828,11 @@
 			productName = WhisperKit;
 		};
 		962C25A130C1C00000689071 /* AtlasDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "atlas-design" */;
+			productName = AtlasDesign;
+		};
+		962C25A430C1C00000689071 /* AtlasDesign */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 962C25A030C1C00000689071 /* XCRemoteSwiftPackageReference "atlas-design" */;
 			productName = AtlasDesign;

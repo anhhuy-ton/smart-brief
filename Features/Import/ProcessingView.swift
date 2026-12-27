@@ -21,7 +21,7 @@ struct ProcessingView: View {
     }
 
     var body: some View {
-        List {
+        GroupedList {
             if let details = job.details {
                 Section {
                     VStack(alignment: .leading, spacing: theme.spacing.extraSmall) {
@@ -59,7 +59,6 @@ struct ProcessingView: View {
                 actions
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle("Preparing a brief")
         .navigationBarTitleDisplayMode(.inline)
     }

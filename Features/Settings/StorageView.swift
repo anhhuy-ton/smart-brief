@@ -12,7 +12,7 @@ struct StorageView: View {
     let onShowModels: () -> Void
 
     var body: some View {
-        List {
+        GroupedList {
             if let usage = model.usage {
                 Section {
                     ADListRow("Used by SmartBrief", accessory: .value("\(usage.total.fileSize)"))
@@ -36,7 +36,6 @@ struct StorageView: View {
                 .listRowBackground(Color.clear)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle("Storage")
         .disabled(model.isDeleting)
         .overlay { if model.isDeleting { ProgressView() } }

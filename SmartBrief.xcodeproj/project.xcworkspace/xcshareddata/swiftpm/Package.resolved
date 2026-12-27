@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/anhhuy-ton/atlas-design",
       "state" : {
-        "revision" : "11da0d18a4ec46652919e0759485bc86654ba67b",
-        "version" : "3.0.0"
+        "revision" : "b64729b82a592b932349289144d904ef2f79cef8",
+        "version" : "3.1.0"
       }
     },
     {

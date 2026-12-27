@@ -39,6 +39,8 @@ struct RecordingView: View {
         .padding(theme.spacing.large)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .adBackground(\.background)
+        // Always dark: it stays on during a whole lecture.
+        .preferredColorScheme(.dark)
         .sensoryFeedback(trigger: recorder.state) { old, new in
             switch (old, new) {
             case (.starting, .recording): .impact(weight: .medium)

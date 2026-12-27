@@ -12,7 +12,7 @@ struct SettingsView: View {
     let onShowLicenses: () -> Void
 
     var body: some View {
-        List {
+        GroupedList {
             Section {
                 ADListRow(
                     "Storage",
@@ -43,7 +43,6 @@ struct SettingsView: View {
                 Text("About")
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle("Settings")
         .task { await storage.measure() }
     }

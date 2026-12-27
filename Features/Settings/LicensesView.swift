@@ -10,7 +10,7 @@ struct LicensesView: View {
     let onSelect: (SoftwareLicense) -> Void
 
     var body: some View {
-        List {
+        GroupedList {
             Section {
                 ForEach(SoftwareLicense.allCases) { license in
                     ADListRow(
@@ -23,7 +23,6 @@ struct LicensesView: View {
                 Text("SmartBrief is built with the work of these open source projects.")
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle("Licenses")
     }
 }

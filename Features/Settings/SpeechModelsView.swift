@@ -12,12 +12,11 @@ struct SpeechModelsView: View {
     @ObservedObject var model: StorageViewModel
 
     var body: some View {
-        List {
+        GroupedList {
             ForEach(model.models) { speechModel in
                 section(for: speechModel)
             }
         }
-        .listStyle(.insetGrouped)
         .navigationTitle("Speech models")
         .disabled(model.isDeleting)
         .overlay { if model.isDeleting { ProgressView() } }

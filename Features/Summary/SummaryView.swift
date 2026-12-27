@@ -41,6 +41,7 @@ struct SummaryView: View {
                 ADEmptyState(systemImage: "questionmark.folder", title: "Brief not found")
             }
         }
+        .adBackground(\.groupedBackground)
         .navigationBarTitleDisplayMode(.inline)
     }
 

@@ -29,7 +29,7 @@ struct SmartBriefApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView(coordinator: coordinator, settings: settings)
-                .adTheme(.smartBrief)
+                .adTheme(.midnight)
                 .roundedFont()
         }
         .modelContainer(dependencies.container)

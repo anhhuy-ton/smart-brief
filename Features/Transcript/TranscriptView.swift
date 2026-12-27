@@ -30,6 +30,7 @@ struct TranscriptView: View {
                 ADEmptyState(systemImage: "questionmark.folder", title: "Brief not found")
             }
         }
+        .adBackground(\.background)
         .navigationTitle(briefs.first?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -9,6 +9,7 @@ import SwiftUI
 
 /// Audio that can be deleted because its transcript is ready, largest first.
 struct AudioFilesView: View {
+    @Environment(\.adColors) private var colors
     @Query private var briefs: [Brief]
     @ObservedObject var model: StorageViewModel
     @State private var pending: Brief?
@@ -29,7 +30,7 @@ struct AudioFilesView: View {
                     message: "Audio shows up here once its transcript is ready."
                 )
             } else {
-                List {
+                GroupedList {
                     Section {
                         ForEach(sorted) { brief in
                             ADListRow(
@@ -43,7 +44,7 @@ struct AudioFilesView: View {
                                     pending = brief
                                     isConfirming = true
                                 }
-                                .tint(Midnight.red)
+                                .tint(colors.destructive)
                             }
                         }
                     } footer: {
@@ -58,9 +59,9 @@ struct AudioFilesView: View {
                         ) { Task { await model.deleteAudio(of: sorted) } }
                     }
                 }
-                .listStyle(.insetGrouped)
             }
         }
+        .adBackground(\.groupedBackground)
         .navigationTitle("Audio")
         .alert("Delete this audio?", isPresented: $isConfirming, presenting: pending) { brief in
             Button("Delete audio", role: .destructive) { Task { await model.deleteAudio(of: [brief]) } }

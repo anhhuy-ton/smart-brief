@@ -28,7 +28,7 @@ struct LibraryView: View {
                     action: ADButtonAction("Import", handler: onImport)
                 )
             } else {
-                List {
+                GroupedList {
                     ForEach(recorder.unfinished) { recording in
                         Section {
                             UnfinishedRecordingRow(
@@ -47,9 +47,9 @@ struct LibraryView: View {
                         offsets.map { briefs[$0].id }.forEach(onDelete)
                     }
                 }
-                .listStyle(.insetGrouped)
             }
         }
+        .adBackground(\.groupedBackground)
         .navigationTitle("Library")
         .safeAreaInset(edge: .bottom, spacing: 0) { RecordButton(action: onRecord) }
         .task { await recorder.loadUnfinished() }

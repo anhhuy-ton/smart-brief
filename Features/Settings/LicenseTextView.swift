@@ -26,6 +26,7 @@ struct LicenseTextView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
+        .adBackground(\.background)
         .navigationTitle(license.name)
         .navigationBarTitleDisplayMode(.inline)
     }

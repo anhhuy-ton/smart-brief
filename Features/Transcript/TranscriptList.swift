@@ -10,6 +10,7 @@ import SwiftData
 import SwiftUI
 
 struct TranscriptList: View {
+    @Environment(\.adColors) private var colors
     private let segments: [BriefSegment]
     private let starts: [TimeInterval]
     /// Not observed: only a change of line redraws the list, not every tick of the clock.
@@ -40,7 +41,7 @@ struct TranscriptList: View {
                 .buttonStyle(.plain)
                 .allowsHitTesting(isPlayable)
                 .accessibilityHint(isPlayable ? "Plays the audio from here" : "")
-                .listRowBackground(index == current ? Midnight.violet.opacity(0.25) : Color.clear)
+                .listRowBackground(index == current ? colors.tintFill : Color.clear)
             }
             .listStyle(.plain)
             .onAppear {

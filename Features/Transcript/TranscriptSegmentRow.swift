@@ -15,7 +15,7 @@ struct TranscriptSegmentRow: View {
             Text(verbatim: RecordingTime.text(segment.start))
                 .font(.caption)
                 .monospacedDigit()
-                .foregroundStyle(Midnight.violet)
+                .adForeground(\.tint)
             ADText(verbatim: segment.text)
         }
     }

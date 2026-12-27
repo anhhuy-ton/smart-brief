@@ -8,6 +8,7 @@ import SwiftUI
 
 struct KeyPointCard: View {
     @Environment(\.adTheme) private var theme
+    @Environment(\.adColors) private var colors
     @ScaledMetric(relativeTo: .body) private var tileSize = 36
     let number: Int
     let point: KeyPoint
@@ -20,7 +21,7 @@ struct KeyPointCard: View {
                 HStack(alignment: .top, spacing: theme.spacing.medium) {
                     ADText(verbatim: "\(number)", style: .headline, color: \.tint)
                         .frame(width: tileSize, height: tileSize)
-                        .background(Midnight.violet.opacity(0.2), in: .rect(cornerRadius: theme.shapes.medium, style: .continuous))
+                        .background(colors.tintFill, in: .rect(cornerRadius: theme.shapes.medium, style: .continuous))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: theme.spacing.extraSmall) {
                         ADText(verbatim: point.title, weight: .semibold)
@@ -29,7 +30,7 @@ struct KeyPointCard: View {
                             Label(RecordingTime.text(start), systemImage: "text.alignleft")
                                 .font(.footnote.weight(.semibold))
                                 .monospacedDigit()
-                                .foregroundStyle(Midnight.violet)
+                                .adForeground(\.tint)
                                 .accessibilityLabel("At \(RecordingTime.text(start))")
                         }
                     }

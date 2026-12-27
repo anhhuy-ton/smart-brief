@@ -5,6 +5,7 @@
 
 import ActivityKit
 import AppIntents
+import AtlasDesign
 import SwiftUI
 import WidgetKit
 
@@ -19,6 +20,7 @@ struct RecordingLiveActivity: Widget {
             .padding(18)
             .fontDesign(.rounded)
             .foregroundStyle(.white)
+            .darkTheme()
             .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -28,25 +30,30 @@ struct RecordingLiveActivity: Widget {
                         .fontDesign(.rounded)
                         .fixedSize(horizontal: true, vertical: false)
                         .padding(.leading, 8)
+                        .darkTheme()
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     StopButton(state: context.state, isStale: context.isStale)
                         .frame(maxHeight: .infinity)
                         .padding(.trailing, 8)
+                        .darkTheme()
                 }
             } compactLeading: {
                 PhaseIcon(state: context.state, isStale: context.isStale)
+                    .darkTheme()
             } compactTrailing: {
                 if context.state.isRunning(isStale: context.isStale) {
                     Clock(state: context.state)
                         .font(.system(.subheadline, design: .rounded, weight: .bold))
-                        .foregroundStyle(Midnight.violet)
+                        .adForeground(\.tint)
                         .frame(maxWidth: 56)
+                        .darkTheme()
                 }
             } minimal: {
                 PhaseIcon(state: context.state, isStale: context.isStale)
+                    .darkTheme()
             }
-            .keylineTint(Midnight.violet)
+            .keylineTint(ADTheme.midnight.tint)
         }
     }
 }
@@ -110,6 +117,7 @@ private struct Clock: View {
 }
 
 private struct StopButton: View {
+    @Environment(\.adColors) private var colors
     let state: RecordingActivityAttributes.ContentState
     let isStale: Bool
 
@@ -117,10 +125,10 @@ private struct StopButton: View {
         if !isStale, state.phase == .recording || state.phase == .paused {
             Button(intent: StopRecordingIntent()) {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    .fill(Midnight.red)
+                    .fill(colors.destructive)
                     .frame(width: 21, height: 21)
                     .frame(width: 56, height: 56)
-                    .background(Midnight.red.opacity(0.24), in: .circle)
+                    .background(colors.destructiveFill, in: .circle)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Stop recording")
@@ -138,16 +146,23 @@ private struct PhaseIcon: View {
 
     var body: some View {
         if isStale {
-            Image(systemName: "questionmark").foregroundStyle(Midnight.amber)
+            Image(systemName: "questionmark").adForeground(\.warning)
         } else {
             switch state.phase {
-            case .recording: Image(systemName: "waveform").foregroundStyle(Midnight.violet)
-            case .paused: Image(systemName: "pause.fill").foregroundStyle(Midnight.amber)
-            case .saving: Image(systemName: "arrow.down.to.line").foregroundStyle(Midnight.violet)
-            case .saved: Image(systemName: "checkmark").foregroundStyle(Midnight.leaf)
-            case .stopped: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Midnight.amber)
+            case .recording: Image(systemName: "waveform").adForeground(\.tint)
+            case .paused: Image(systemName: "pause.fill").adForeground(\.warning)
+            case .saving: Image(systemName: "arrow.down.to.line").adForeground(\.tint)
+            case .saved: Image(systemName: "checkmark").adForeground(\.success)
+            case .stopped: Image(systemName: "exclamationmark.triangle.fill").adForeground(\.warning)
             }
         }
+    }
+}
+
+private extension View {
+    /// The Live Activity is black even when the phone is in light mode.
+    func darkTheme() -> some View {
+        adTheme(.midnight).environment(\.colorScheme, .dark)
     }
 }
 

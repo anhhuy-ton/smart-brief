@@ -27,7 +27,7 @@ struct ImportSourceView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            GroupedList {
                 if let errorMessage {
                     Section {
                         ADBanner("\(errorMessage)", tone: .destructive, systemImage: "exclamationmark.triangle.fill") {
@@ -42,7 +42,6 @@ struct ImportSourceView: View {
                     detailsSection(for: picked)
                 }
             }
-            .listStyle(.insetGrouped)
             .navigationTitle("Import")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -175,5 +174,5 @@ struct ImportSourceView: View {
 
 #Preview {
     ImportSourceView(onStart: { _ in }, onCancel: {})
-        .adTheme(.smartBrief)
+        .adTheme(.midnight)
 }

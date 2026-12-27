@@ -36,7 +36,6 @@ struct AudioPlayerBar: View {
                 player.seek(to: time)
                 draggedTime = nil
             }
-            .tint(Midnight.violet)
             .accessibilityLabel("Position")
             .accessibilityValue(RecordingTime.text(shownTime))
             HStack {
@@ -83,7 +82,7 @@ struct AudioPlayerBar: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(Midnight.violet)
+        .adForeground(\.tint)
         .accessibilityLabel(title)
     }
 

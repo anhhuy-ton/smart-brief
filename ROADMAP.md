@@ -22,7 +22,7 @@ Drafted 2026-12-03, refocused 2026-12-26. Assumes about 10 hours a week, coding 
 | Learning features | None in the January build. Then quiz, lecture Q&A, and flashcards, in that order |
 | Languages | English and Vietnamese |
 | Architecture | MVVM-C with Combine |
-| Design system | [Atlas Design](https://github.com/anhhuy-ton/atlas-design) 3.0.0 via SPM (type prefix `AD`) |
+| Design system | [Atlas Design](https://github.com/anhhuy-ton/atlas-design) 3.1.0, theme `midnight` in light and dark via SPM (type prefix `AD`) |
 | Storage | SwiftData, on the device only (iCloud sync later) |
 
 ## Timeline at a glance
